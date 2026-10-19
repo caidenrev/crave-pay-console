@@ -1,0 +1,227 @@
+import React from "react";
+import { Globe, Mail, Phone, QrCode, type LucideIcon } from "lucide-react";
+import { renderAvatar } from "../../art";
+import { dateTime, organization, rupiah, team, type Invoice, type Merchant } from "../../../lib/data";
+import { MERCHANT_STATUS_LABEL } from "../constants";
+import { primaryBtn, softBlueBtn } from "../styles";
+import { CodeBlock, Modal, ModalHeading, ModeTag, StatusPill } from "../ui";
+
+const rowBorder = " border-b border-dashed border-[#E2E8F0]";
+
+/** Kotak abu dua kolom di bagian atas modal detail. */
+function SummaryGrid({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-2 gap-3 bg-[#F3F6FA] rounded-[16px] p-3.5 mb-4">{children}</div>;
+}
+
+function SummaryCell({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <span className="text-[11px] font-medium text-[#64748B]">{label}</span>
+      {children}
+    </div>
+  );
+}
+
+/** Baris info merchant: ikon + label di kiri, nilai di kanan. */
+function InfoRow({ icon: Icon, label, valueClass, last, children }: { icon: LucideIcon; label: string; valueClass: string; last?: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`flex items-center justify-between gap-3 py-1.5${last ? "" : rowBorder}`}>
+      <span className="text-[#64748B] flex items-center gap-2">
+        <Icon className="w-3.5 h-3.5" /> {label}
+      </span>
+      <span className={valueClass}>{children}</span>
+    </div>
+  );
+}
+
+/** Baris riwayat tagihan. */
+function TimelineRow({ label, valueClass, last, children }: { label: string; valueClass: string; last?: boolean; children: React.ReactNode }) {
+  return (
+    <li className={`flex items-center justify-between py-1.5${last ? "" : rowBorder}`}>
+      <span className="text-[#64748B]">{label}</span>
+      <span className={valueClass}>{children}</span>
+    </li>
+  );
+}
+
+function ModalActions({ children }: { children: React.ReactNode }) {
+  return <div className="flex items-center justify-end gap-2.5 flex-wrap">{children}</div>;
+}
+
+export function MerchantDetailModal({
+  merchant,
+  volume,
+  onClose,
+  onRelogin,
+}: {
+  merchant: Merchant;
+  volume: number;
+  onClose: () => void;
+  onRelogin: () => void;
+}) {
+  const strong = "font-semibold text-[#0F172A]";
+  return (
+    <Modal
+      onClose={onClose}
+      title={
+        <div className="flex items-center gap-3">
+          {renderAvatar(merchant.avatarType)}
+          <div className="min-w-0">
+            <h3 className="text-[17px] font-extrabold text-[#0F172A]">{merchant.name}</h3>
+            <p className="text-[12.5px] font-medium text-[#64748B] truncate">
+              {merchant.handle} • Store {merchant.storeId}
+            </p>
+          </div>
+        </div>
+      }
+    >
+      <SummaryGrid>
+        <SummaryCell label="Volume 30 hari">
+          <div className="text-[14.5px] font-extrabold text-[#0F172A] mt-0.5">{rupiah(volume)}</div>
+        </SummaryCell>
+        <SummaryCell label="Koneksi Shopee">
+          <div className={`text-[14.5px] font-extrabold mt-0.5 ${merchant.status === "connected" ? "text-[#22C55E]" : "text-[#D97706]"}`}>
+            {MERCHANT_STATUS_LABEL[merchant.status]}
+          </div>
+        </SummaryCell>
+      </SummaryGrid>
+
+      <div className="space-y-2.5 text-[12.5px] text-[#334155] mb-5">
+        <InfoRow icon={Mail} label="Email" valueClass={`${strong} truncate`}>
+          {merchant.email}
+        </InfoRow>
+        <InfoRow icon={Phone} label="Nomor Shopee" valueClass={strong}>
+          {merchant.phone}
+        </InfoRow>
+        <InfoRow icon={Globe} label="ID gateway" valueClass="font-mono text-[11.5px] text-[#2D3FE7] truncate">
+          {merchant.id}
+        </InfoRow>
+        <InfoRow icon={QrCode} label="QRIS statis" valueClass={strong} last>
+          {merchant.qrisSet ? "Sudah diatur" : "Belum diatur"}
+        </InfoRow>
+      </div>
+
+      <ModalActions>
+        {merchant.status !== "connected" && (
+          <button onClick={onRelogin} className={softBlueBtn}>
+            Login Ulang (OTP)
+          </button>
+        )}
+        <button onClick={onClose} className={primaryBtn}>
+          Selesai
+        </button>
+      </ModalActions>
+    </Modal>
+  );
+}
+
+export function InvoiceDetailModal({
+  invoice,
+  appName,
+  merchantName,
+  onClose,
+  onSimulatePay,
+}: {
+  invoice: Invoice;
+  appName: string;
+  merchantName: string;
+  onClose: () => void;
+  onSimulatePay: () => void;
+}) {
+  const endedAt = invoice.paidAt ? dateTime(invoice.paidAt) : dateTime(new Date(Date.parse(invoice.createdAt) + 10 * 60_000).toISOString());
+  return (
+    <Modal
+      onClose={onClose}
+      title={
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-[17px] font-extrabold text-[#0F172A]">{invoice.orderId}</h3>
+            <ModeTag mode={invoice.mode} />
+          </div>
+          <p className="text-[12.5px] font-medium text-[#64748B]">
+            {appName} • {merchantName}
+          </p>
+        </div>
+      }
+    >
+      <SummaryGrid>
+        <SummaryCell label="Nominal">
+          <div className="text-[14.5px] font-extrabold text-[#0F172A] mt-0.5">{rupiah(invoice.amount)}</div>
+        </SummaryCell>
+        <SummaryCell label="Status">
+          <div className="mt-1">
+            <StatusPill status={invoice.status} />
+          </div>
+        </SummaryCell>
+      </SummaryGrid>
+      <ol className="space-y-2.5 text-[12.5px] mb-5">
+        <TimelineRow label="Tagihan dibuat" valueClass="font-semibold">
+          {dateTime(invoice.createdAt)}
+        </TimelineRow>
+        <TimelineRow label={invoice.status === "paid" ? "Dibayar" : "Berakhir"} valueClass="font-semibold">
+          {endedAt}
+        </TimelineRow>
+        <TimelineRow label="ID transaksi Shopee" valueClass="font-mono text-[11.5px]">
+          {invoice.transactionId ?? "-"}
+        </TimelineRow>
+        <TimelineRow label="ID tagihan" valueClass="font-mono text-[11.5px]" last>
+          {invoice.id}
+        </TimelineRow>
+      </ol>
+      <ModalActions>
+        {invoice.mode === "test" && invoice.status === "pending" && (
+          <button onClick={onSimulatePay} className={softBlueBtn}>
+            Simulasikan Bayar
+          </button>
+        )}
+        <button onClick={onClose} className={primaryBtn}>
+          Selesai
+        </button>
+      </ModalActions>
+    </Modal>
+  );
+}
+
+export function RevealKeyModal({ appName, apiKey, onClose }: { appName: string; apiKey: string; onClose: () => void }) {
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title={<>API key untuk {appName}</>} subtitle="Salin sekarang. Key ini tidak akan ditampilkan lagi." />}>
+      <CodeBlock code={apiKey} />
+      <p className="mt-3 text-[11.5px] text-[#92400E] bg-[#FEF3C7] rounded-[12px] px-3 py-2">Mode demo: key ini hanya contoh dan tidak berlaku di gateway.</p>
+      <div className="mt-5 flex justify-end">
+        <button onClick={onClose} className={primaryBtn}>
+          Sudah saya simpan
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function SettingsModal({ onClose }: { onClose: () => void }) {
+  return (
+    <Modal wide onClose={onClose} title={<ModalHeading title="Pengaturan organisasi" subtitle={organization.name} />}>
+      <h4 className="text-[13px] font-bold mb-2">Anggota tim</h4>
+      <ul className="divide-y divide-dashed divide-[#E2E8F0] mb-5">
+        {team.map((t) => (
+          <li key={t.id} className="py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
+            <div className="min-w-0">
+              <div className="font-bold text-[#0F172A]">{t.name}</div>
+              <div className="text-[#64748B] truncate">{t.email}</div>
+            </div>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F3F6FA] text-[#334155]">{t.role}</span>
+          </li>
+        ))}
+      </ul>
+      <h4 className="text-[13px] font-bold mb-2">Keamanan</h4>
+      <ul className="text-[12.5px] text-[#334155] space-y-1.5 mb-5 list-disc pl-5">
+        <li>2FA wajib untuk Owner dan Admin.</li>
+        <li>Sesi Shopee disimpan terenkripsi di gateway; OTP tidak pernah disimpan.</li>
+      </ul>
+      <p className="text-[11.5px] text-[#64748B]">Undang anggota dan atur peran akan aktif setelah login konsol tersambung.</p>
+      <div className="mt-5 flex justify-end">
+        <button onClick={onClose} className={primaryBtn}>
+          Tutup
+        </button>
+      </div>
+    </Modal>
+  );
+}

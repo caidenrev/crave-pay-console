@@ -1,0 +1,66 @@
+import { Link } from "react-router-dom";
+import { Mail, PlusCircle } from "lucide-react";
+import { BrandLogoIcon, TeamAvatar1, TeamAvatar2, TeamAvatar3, TeamAvatar4 } from "../art";
+import { team } from "../../lib/data";
+import { NAV_ITEMS } from "./constants";
+import { roundIconBtn } from "./styles";
+import type { DashboardState } from "./useDashboard";
+
+/** Bar atas berbentuk L: logo + menu tab, lalu baris avatar tim dan tombol cepat. */
+export function TopBar({ d }: { d: DashboardState }) {
+  return (
+    <div className="relative z-20">
+      <div className="bg-white rounded-t-[24px] rounded-r-[24px] lg:w-[638px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-shadow relative">
+        <Link to="/" className="flex items-center gap-2.5 pr-2">
+          <BrandLogoIcon />
+          <span className="text-[18px] font-extrabold tracking-tight text-[#0F172A]">Crave Pay</span>
+        </Link>
+
+        <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Menu utama">
+          {NAV_ITEMS.map((item) => {
+            const isActive = d.activeNav === item;
+            return (
+              <button
+                key={item}
+                onClick={() => d.setActiveNav(item)}
+                aria-current={isActive ? "page" : undefined}
+                className={`px-3.5 py-2 rounded-[11px] text-[13px] transition-all duration-150 cursor-pointer ${
+                  isActive
+                    ? "bg-[#2D3FE7] text-white font-semibold shadow-[0_4px_12px_rgba(45,63,231,0.3)]"
+                    : "text-[#334155] hover:text-[#0F172A] hover:bg-[#F3F6FA] font-medium"
+                }`}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="bg-white rounded-b-[24px] rounded-tr-[24px] lg:rounded-tr-none w-full pt-3 pb-4 px-5 flex items-center justify-between card-shadow relative">
+        <svg className="hidden lg:block absolute -top-[1px] -right-[24px] w-[25px] h-[25px] pointer-events-none text-white" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+          <path d="M0 0 H25 C11 0 0 11 0 25 V0 Z" fill="currentColor" />
+        </svg>
+
+        <button className="flex items-center cursor-pointer" title="Anggota tim" onClick={() => d.setIsSettingsOpen(true)}>
+          <TeamAvatar1 />
+          <TeamAvatar2 />
+          <TeamAvatar3 />
+          <TeamAvatar4 />
+          <div className="w-8 h-8 rounded-full bg-[#22C55E] border-2 border-white -ml-2.5 flex items-center justify-center text-[11.5px] font-extrabold text-[#0F172A]">
+            {d.merchantLayout ? `${d.merchants.length}` : `${team.length}`}
+          </div>
+        </button>
+
+        <div className="flex items-center gap-2.5">
+          <button onClick={() => d.setIsNotifOpen((v) => !v)} title="Pemberitahuan" className={roundIconBtn}>
+            <Mail className="w-4 h-4 stroke-[1.8]" />
+          </button>
+          <button onClick={d.togglePlusAction} title={d.plusTitle} aria-label={d.plusTitle} className={roundIconBtn}>
+            <PlusCircle className="w-4 h-4 stroke-[1.8]" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

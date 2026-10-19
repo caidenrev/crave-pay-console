@@ -1,0 +1,224 @@
+import { Briefcase, Building2, Info, KeyRound, Wallet } from "lucide-react";
+import { rupiah, rupiahShort } from "../../lib/data";
+import { BarsCard, KpiCard } from "./cards";
+import { primaryBtn, softBtn, panelClass } from "./styles";
+import { AppShareTable, AppsTable, InvoiceTable, MerchantTable } from "./tables";
+import { CodeBlock, Delta, FilterTabs, SearchPill } from "./ui";
+import type { DashboardState } from "./useDashboard";
+
+type ViewProps = { d: DashboardState };
+
+const API_SAMPLE = `curl -X POST https://crave-payment-services-57oz.vercel.app/api/v2/invoices \\
+  -H "Authorization: Bearer $PAYMENT_GATEWAY_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"order_id":"INV-001","amount":25000,"expires_in_minutes":10}'`;
+
+const codeClass = "font-mono bg-[#F3F6FA] px-1.5 py-0.5 rounded";
+
+/* ------------------------------------ Ringkasan ------------------------------------ */
+
+export function OverviewView({ d }: ViewProps) {
+  const up = d.txThisWeek >= d.txLastWeek;
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <KpiCard label="Volume Lunas (7 hari)" icon={Wallet} value={rupiah(d.volThisWeek)}>
+          <span className="text-[#64748B] font-medium truncate">Minggu lalu: {rupiah(d.volLastWeek)}</span>
+          <Delta current={d.volThisWeek} previous={d.volLastWeek} />
+        </KpiCard>
+
+        <KpiCard label="Transaksi Lunas (7 hari)" icon={Briefcase} value={<>{d.txThisWeek} Transaksi</>}>
+          <span className="text-[#64748B] font-medium">Minggu lalu: {d.txLastWeek}</span>
+          <span className={`${up ? "text-[#22C55E]" : "text-[#EF4444]"} font-bold flex items-center gap-1`}>
+            {up ? "+" : "-"}
+            {Math.abs(d.txThisWeek - d.txLastWeek)} <span className="text-[10px]">{up ? "▲" : "▼"}</span>
+          </span>
+        </KpiCard>
+      </div>
+
+      <BarsCard
+        title="Volume Mingguan"
+        action={{ label: "Buka analitik", onClick: () => d.setActiveNav("Analitik") }}
+        bars={d.weeks}
+        selectedId={d.selectedWeekId}
+        onSelect={d.setSelectedWeekId}
+      />
+
+      <div className={panelClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-[16px] font-bold text-[#0F172A]">Transaksi Terbaru</h2>
+          <FilterTabs tabs={d.invoiceTabs} value={d.invoiceFilter} onChange={d.setInvoiceFilter} />
+        </div>
+        <InvoiceTable
+          rows={d.recentInvoices}
+          appName={d.appName}
+          merchantName={d.merchantName}
+          onOpen={d.setSelectedInvoice}
+          empty="Tidak ada tagihan dengan status ini."
+        />
+        <div className="mt-3 text-right">
+          <button onClick={() => d.goTransactions(d.invoiceFilter)} className="text-[12.5px] font-bold text-[#2D3FE7] hover:underline cursor-pointer">
+            Lihat semua transaksi
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------ Transaksi ------------------------------------ */
+
+export function TransactionsView({ d }: ViewProps) {
+  const { page, pageCount } = d;
+  return (
+    <div className={panelClass}>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3 flex-wrap">
+          <h2 className="text-[16px] font-bold text-[#0F172A]">Semua Transaksi</h2>
+          <SearchPill
+            id="tx-search"
+            className="flex"
+            inputWidth="w-[170px]"
+            value={d.txSearch}
+            onChange={d.changeTxSearch}
+            placeholder="Order ID, nominal, aplikasi..."
+            ariaLabel="Cari transaksi"
+          />
+        </div>
+        <FilterTabs tabs={d.invoiceTabs} value={d.invoiceFilter} onChange={d.changeTxFilter} />
+      </div>
+      <InvoiceTable
+        rows={d.pageInvoices}
+        appName={d.appName}
+        merchantName={d.merchantName}
+        onOpen={d.setSelectedInvoice}
+        empty="Tidak ada transaksi yang cocok. Coba ubah kata kunci atau filter."
+      />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#64748B]">
+        <span>
+          {d.filteredInvoices.length} transaksi · halaman {page + 1} dari {pageCount}
+        </span>
+        <div className="flex gap-2">
+          <button className={softBtn} disabled={page === 0} onClick={() => d.setTxPage(page - 1)}>
+            Sebelumnya
+          </button>
+          <button className={softBtn} disabled={page >= pageCount - 1} onClick={() => d.setTxPage(page + 1)}>
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------ API Key ------------------------------------ */
+
+export function ApiKeysView({ d }: ViewProps) {
+  return (
+    <>
+      <div className={panelClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <h2 className="text-[16px] font-bold text-[#0F172A]">Aplikasi & API Key</h2>
+          <button className={`${primaryBtn} inline-flex items-center gap-2`} onClick={() => d.setIsCreateAppOpen(true)}>
+            <KeyRound className="w-4 h-4" /> Buat API key
+          </button>
+        </div>
+        <AppsTable apps={d.apps} merchantName={d.merchantName} />
+        <p className="mt-4 text-[11.5px] text-[#64748B] flex items-start gap-2">
+          <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /> API key hanya tampil sekali saat dibuat. Gateway menyimpan hash-nya saja, jadi key yang hilang harus dibuat ulang.
+        </p>
+      </div>
+
+      <div className={panelClass}>
+        <h2 className="text-[16px] font-bold text-[#0F172A] mb-1">Mulai dalam 3 langkah</h2>
+        <p className="text-[12.5px] text-[#64748B] mb-4">Panggil dari server aplikasimu, jangan dari browser.</p>
+        <ol className="space-y-3 text-[12.5px] text-[#334155] mb-4 list-decimal pl-5">
+          <li>
+            Simpan API key di env server: <code className={codeClass}>PAYMENT_GATEWAY_KEY</code>
+          </li>
+          <li>
+            Buat tagihan, tampilkan QR dari <code className={codeClass}>qris_string</code>
+          </li>
+          <li>
+            Cek status tiap 3 detik sampai <code className={codeClass}>paid</code> atau <code className={codeClass}>expired</code>
+          </li>
+        </ol>
+        <CodeBlock code={API_SAMPLE} />
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------ Analitik ------------------------------------ */
+
+export function AnalyticsView({ d }: ViewProps) {
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <KpiCard label="Volume Lunas (30 hari)" icon={Wallet} value={rupiah(d.vol30)}>
+          <span className="text-[#64748B] font-medium truncate">30 hari sebelumnya: {rupiahShort(d.volPrev30)}</span>
+          <Delta current={d.vol30} previous={d.volPrev30} />
+        </KpiCard>
+        <KpiCard label="Rata-rata per Transaksi" icon={Briefcase} value={rupiah(d.vol30 / Math.max(d.paid30Count, 1))} gap={false}>
+          <span className="text-[#64748B] font-medium">{d.paid30Count} transaksi lunas, 30 hari</span>
+        </KpiCard>
+      </div>
+
+      <BarsCard title="Volume Mingguan" bars={d.weeks} selectedId={d.selectedWeekId} onSelect={d.setSelectedWeekId} />
+
+      <div className={panelClass}>
+        <h2 className="text-[16px] font-bold text-[#0F172A] mb-4">Per Aplikasi (30 hari, live)</h2>
+        <AppShareTable rows={d.appShare} />
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------ Merchant ------------------------------------ */
+
+export function MerchantsView({ d }: ViewProps) {
+  return (
+    <>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <KpiCard label="Volume Semua Merchant (30 hari)" icon={Wallet} value={rupiah(d.vol30)}>
+          <span className="text-[#64748B] font-medium truncate">Sebelumnya: {rupiahShort(d.volPrev30)}</span>
+          <Delta current={d.vol30} previous={d.volPrev30} />
+        </KpiCard>
+
+        <KpiCard label="Merchant Terhubung" icon={Building2} value={<>{d.connectedCount} Merchant</>} gap={false}>
+          <span className="text-[#64748B] font-medium">Bulan ini: {d.newMerchantsThisMonth} baru</span>
+          <span className="text-[#22C55E] font-bold flex items-center gap-1">
+            +{d.newMerchantsThisMonth} <span className="text-[10px]">▲</span>
+          </span>
+        </KpiCard>
+      </div>
+
+      <BarsCard
+        title="Volume per Merchant (30 hari)"
+        action={{ label: "Buka transaksi", onClick: () => d.goTransactions("Lunas") }}
+        bars={d.mBars}
+        selectedId={d.selectedMerchantBarId}
+        onSelect={d.setSelectedMerchantBarId}
+      />
+
+      <div className={panelClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <h2 className="text-[16px] font-bold text-[#0F172A]">Daftar Merchant</h2>
+            <SearchPill
+              id="merchant-search"
+              className="hidden sm:flex"
+              inputWidth="w-[110px]"
+              value={d.merchantSearch}
+              onChange={d.setMerchantSearch}
+              placeholder="Cari merchant..."
+              ariaLabel="Cari merchant"
+            />
+          </div>
+          <FilterTabs tabs={d.merchantTabs} value={d.merchantFilter} onChange={d.setMerchantFilter} />
+        </div>
+        <MerchantTable rows={d.filteredMerchants} apps={d.apps} volumeOf={d.merchantVolume} onOpen={d.setSelectedMerchant} />
+      </div>
+    </>
+  );
+}
