@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+html,
+body {
+  margin: 0;
+  background: #f3f6fa;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* dari desain dashboard */
+.striped-pill-track {
+  background-image: repeating-linear-gradient(135deg, #f1f5f9 0px, #f1f5f9 11px, #f8fafc 11px, #f8fafc 22px);
+}
+
+.card-shadow {
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.025);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-in { animation: fade-in 0.18s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in { animation: none; }
+  * { transition: none !important; }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+tr:focus-visible {
+  outline: 2px solid #2d3fe7;
+  outline-offset: 2px;
+}
