@@ -84,6 +84,8 @@ export function QrisCheckout({
   onClose,
   onRetry,
   onDone,
+  retryLabel = "Buat QR baru",
+  checking = false,
 }: {
   theme: CheckoutTheme;
   invoice: CheckoutInvoice;
@@ -93,6 +95,10 @@ export function QrisCheckout({
   onClose?: () => void;
   onRetry?: () => void;
   onDone?: () => void;
+  /** Teks tombol saat QR kedaluwarsa (halaman bayar asli tidak bisa membuat QR baru sendiri). */
+  retryLabel?: string;
+  /** Sedang mengecek status ke gateway. */
+  checking?: boolean;
 }) {
   const pal = PALETTE[theme.appearance];
   const radius = CORNER_RADIUS[theme.corner];
@@ -150,7 +156,7 @@ export function QrisCheckout({
             </p>
             <div className="w-full mt-5">
               <BrandButton theme={theme} onClick={onRetry}>
-                Buat QR baru
+                {retryLabel}
               </BrandButton>
             </div>
           </div>
@@ -201,8 +207,8 @@ export function QrisCheckout({
             )}
 
             <div className="mt-5 space-y-2">
-              <BrandButton theme={theme} onClick={onCheck}>
-                Cek status pembayaran
+              <BrandButton theme={theme} onClick={checking ? undefined : onCheck}>
+                {checking ? "Mengecek pembayaran…" : "Cek status pembayaran"}
               </BrandButton>
               {theme.showCancel && (
                 <button type="button" onClick={onCancel} className="w-full py-2 text-[12.5px] font-semibold cursor-pointer hover:underline" style={{ color: pal.muted }}>
