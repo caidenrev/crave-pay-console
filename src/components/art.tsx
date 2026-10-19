@@ -5,16 +5,16 @@
 import React from "react";
 import type { AvatarType } from "../lib/data";
 
-export const BrandLogoIcon: React.FC = () => (
-  <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <line x1="16" y1="3" x2="16" y2="12.5" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="16" y1="19.5" x2="16" y2="29" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="3" y1="16" x2="12.5" y2="16" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="19.5" y1="16" x2="29" y2="16" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="6.8" y1="6.8" x2="13.5" y2="13.5" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="18.5" y1="18.5" x2="25.2" y2="25.2" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="25.2" y1="6.8" x2="18.5" y2="13.5" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="13.5" y1="18.5" x2="6.8" y2="25.2" stroke="#2D3FE7" strokeWidth="3.2" strokeLinecap="round" />
+export const BrandLogoIcon: React.FC<{ color?: string; size?: number }> = ({ color = "#2D3FE7", size = 28 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke={color}>
+    <line x1="16" y1="3" x2="16" y2="12.5" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="16" y1="19.5" x2="16" y2="29" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="3" y1="16" x2="12.5" y2="16" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="19.5" y1="16" x2="29" y2="16" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="6.8" y1="6.8" x2="13.5" y2="13.5" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="18.5" y1="18.5" x2="25.2" y2="25.2" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="25.2" y1="6.8" x2="18.5" y2="13.5" strokeWidth="3.2" strokeLinecap="round" />
+    <line x1="13.5" y1="18.5" x2="6.8" y2="25.2" strokeWidth="3.2" strokeLinecap="round" />
   </svg>
 );
 
