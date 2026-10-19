@@ -32,7 +32,10 @@ export interface AppItem {
   name: string;
   merchantId: string;
   mode: Mode;
+  /** Secret key (server) hanya disimpan sebagai potongan; key utuh tampil sekali saat dibuat. */
   keyPreview: string;
+  /** Client key (publik) untuk popup checkout di browser; aman ditampilkan utuh. */
+  clientKey: string;
   createdAt: string;
   lastUsedAt: string | null;
   webhookUrl: string | null;
@@ -149,6 +152,7 @@ export const initialApps: AppItem[] = [
     merchantId: "mch_17190191_22420988",
     mode: "live",
     keyPreview: "pgk_live_9f3a…c21e",
+    clientKey: "pgk_pub_live_3c8e41a07b52",
     createdAt: iso(now - 40 * DAY),
     lastUsedAt: iso(now - 4 * 60_000),
     webhookUrl: "https://booking.example.id/api/webhooks/crave-pay",
@@ -159,6 +163,7 @@ export const initialApps: AppItem[] = [
     merchantId: "mch_17190191_22420990",
     mode: "live",
     keyPreview: "pgk_live_51be…08aa",
+    clientKey: "pgk_pub_live_e19d0b6c44f3",
     createdAt: iso(now - 38 * DAY),
     lastUsedAt: iso(now - 26 * 60_000),
     webhookUrl: null,
@@ -169,6 +174,7 @@ export const initialApps: AppItem[] = [
     merchantId: "mch_test_sandbox",
     mode: "test",
     keyPreview: "pgk_test_7d20…ff19",
+    clientKey: "pgk_pub_test_a4f7c2913d08",
     createdAt: iso(now - 45 * DAY),
     lastUsedAt: iso(now - 2 * DAY),
     webhookUrl: "https://staging.booking.example.id/api/webhooks/crave-pay",
@@ -328,10 +334,18 @@ export function timeAgo(isoStr: string | null) {
   return `${Math.floor(s / 86400)} hari lalu`;
 }
 
-/** Key acak untuk tampilan "API key baru" di mode contoh. */
-export function newDemoKey(mode: Mode) {
-  const bytes = new Uint8Array(24);
+function randomHex(byteCount: number) {
+  const bytes = new Uint8Array(byteCount);
   crypto.getRandomValues(bytes);
-  const body = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `pgk_${mode}_${body}`;
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Secret key acak untuk tampilan "API key baru" di mode contoh. */
+export function newDemoKey(mode: Mode) {
+  return `pgk_${mode}_${randomHex(24)}`;
+}
+
+/** Client key (publik) acak untuk mode contoh. */
+export function newDemoClientKey(mode: Mode) {
+  return `pgk_pub_${mode}_${randomHex(6)}`;
 }

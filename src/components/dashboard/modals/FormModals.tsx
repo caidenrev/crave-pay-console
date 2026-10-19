@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { organization, rupiah, type AppItem, type Merchant, type Mode } from "../../../lib/data";
+import type { KeyAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
 
@@ -200,6 +201,112 @@ export function TestInvoiceModal({
           </FormActions>
         </form>
       )}
+    </Modal>
+  );
+}
+
+export function EditAppModal({
+  app,
+  merchantName,
+  onClose,
+  onSave,
+}: {
+  app: AppItem;
+  merchantName: string;
+  onClose: () => void;
+  onSave: (patch: { name: string; webhookUrl: string | null }) => void;
+}) {
+  const [name, setName] = useState(app.name);
+  const [webhook, setWebhook] = useState(app.webhookUrl ?? "");
+  const webhookOk = !webhook.trim() || /^https:\/\/\S+$/.test(webhook.trim());
+  const valid = !!name.trim() && webhookOk;
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Edit Aplikasi" subtitle={`${merchantName} · mode ${app.mode === "live" ? "live" : "test"}`} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) onSave({ name: name.trim(), webhookUrl: webhook.trim() || null });
+        }}
+        className="space-y-3.5"
+      >
+        <Field id="ea-name" label="Nama aplikasi">
+          <input id="ea-name" required value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        </Field>
+        <Field id="ea-webhook" label="URL webhook (opsional)">
+          <input
+            id="ea-webhook"
+            type="url"
+            value={webhook}
+            onChange={(e) => setWebhook(e.target.value)}
+            placeholder="https://tokokamu.id/api/webhooks/crave-pay"
+            className={inputClass}
+          />
+          {!webhookOk && <p className="mt-1 text-[11.5px] text-[#DC2626]">URL webhook harus diawali https://</p>}
+        </Field>
+        <p className="text-[11.5px] text-[#64748B]">Mode dan merchant tidak bisa diubah. Buat aplikasi baru kalau perlu mode atau merchant lain.</p>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <button type="submit" className={primaryBtn} disabled={!valid}>
+            Simpan
+          </button>
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+const KEY_ACTION_COPY: Record<KeyAction, { title: string; body: string; confirm: string }> = {
+  rollSecret: {
+    title: "Ganti secret key?",
+    body: "Secret key lama langsung berhenti berlaku. Server yang masih memakainya akan gagal membuat tagihan sampai env-nya diganti dengan key baru.",
+    confirm: "Ganti secret key",
+  },
+  rollClient: {
+    title: "Ganti client key?",
+    body: "Popup checkout di situs yang masih memakai client key lama akan berhenti bekerja sampai kodenya diperbarui.",
+    confirm: "Ganti client key",
+  },
+  delete: {
+    title: "Hapus aplikasi?",
+    body: "Secret key dan client key aplikasi ini langsung dicabut. Riwayat transaksinya tetap tersimpan.",
+    confirm: "Hapus aplikasi",
+  },
+};
+
+/** Konfirmasi aksi berisiko. Hapus wajib mengetik nama aplikasi. */
+export function KeyActionModal({ kind, app, onClose, onConfirm }: { kind: KeyAction; app: AppItem; onClose: () => void; onConfirm: () => void }) {
+  const copy = KEY_ACTION_COPY[kind];
+  const [typed, setTyped] = useState("");
+  const needsName = kind === "delete";
+  const ok = !needsName || typed.trim() === app.name;
+  const dangerBtn =
+    "px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed";
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title={copy.title} subtitle={app.name} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ok) onConfirm();
+        }}
+        className="space-y-3.5"
+      >
+        <p className="text-[12.5px] text-[#334155] leading-relaxed">{copy.body}</p>
+        {needsName && (
+          <Field id="ka-confirm" label={`Ketik "${app.name}" untuk konfirmasi`}>
+            <input id="ka-confirm" autoFocus autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
+          </Field>
+        )}
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <button type="submit" className={kind === "delete" ? dangerBtn : primaryBtn} disabled={!ok}>
+            {copy.confirm}
+          </button>
+        </FormActions>
+      </form>
     </Modal>
   );
 }

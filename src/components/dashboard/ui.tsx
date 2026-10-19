@@ -187,6 +187,30 @@ export function ModalHeading({ title, subtitle }: { title: React.ReactNode; subt
   );
 }
 
+/** Tombol salin kecil untuk satu nilai (mis. client key di tabel). */
+export function CopyButton({ value, label }: { value: string; label: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          window.setTimeout(() => setCopied(false), 1500);
+        } catch {
+          setCopied(false);
+        }
+      }}
+      className="w-6 h-6 rounded-[7px] hover:bg-[#E2E8F0] text-[#64748B] inline-flex items-center justify-center cursor-pointer flex-shrink-0"
+    >
+      {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-[#22C55E]" /> : <Copy className="w-3.5 h-3.5" />}
+    </button>
+  );
+}
+
 export function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   return (

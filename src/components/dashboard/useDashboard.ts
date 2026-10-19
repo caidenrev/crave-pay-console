@@ -7,6 +7,7 @@ import {
   initialInvoices,
   initialMerchants,
   merchantBars,
+  newDemoClientKey,
   newDemoKey,
   rupiahShort,
   statusShare,
@@ -23,6 +24,7 @@ import {
   MERCHANT_FILTERS,
   TX_PAGE_SIZE,
   type InvoiceFilter,
+  type KeyAction,
   type MerchantFilter,
   type NavTab,
 } from "./constants";
@@ -61,7 +63,9 @@ export function useDashboard() {
 
   // api key
   const [isCreateAppOpen, setIsCreateAppOpen] = useState(false);
-  const [revealedKey, setRevealedKey] = useState<{ app: AppItem; key: string } | null>(null);
+  const [revealedKey, setRevealedKey] = useState<{ app: AppItem; key: string; rolled?: boolean } | null>(null);
+  const [editingApp, setEditingApp] = useState<AppItem | null>(null);
+  const [pendingKeyAction, setPendingKeyAction] = useState<{ kind: KeyAction; app: AppItem } | null>(null);
 
   // header
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -253,6 +257,7 @@ export function useDashboard() {
       merchantId,
       mode,
       keyPreview: `${key.slice(0, 13)}…${key.slice(-4)}`,
+      clientKey: newDemoClientKey(mode),
       createdAt: new Date().toISOString(),
       lastUsedAt: null,
       webhookUrl: null,
@@ -261,6 +266,29 @@ export function useDashboard() {
     setIsCreateAppOpen(false);
     setRevealedKey({ app, key });
     setActiveNav("API Key");
+  };
+
+  const updateApp = (id: string, patch: Partial<Pick<AppItem, "name" | "webhookUrl">>) => {
+    setApps((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+    setEditingApp(null);
+  };
+
+  /** Jalankan aksi key yang sudah dikonfirmasi: ganti secret, ganti client, atau hapus aplikasi. */
+  const confirmKeyAction = () => {
+    if (!pendingKeyAction) return;
+    const { kind, app } = pendingKeyAction;
+    if (kind === "rollSecret") {
+      const key = newDemoKey(app.mode);
+      const updated = { ...app, keyPreview: `${key.slice(0, 13)}…${key.slice(-4)}` };
+      setApps((list) => list.map((a) => (a.id === app.id ? updated : a)));
+      setRevealedKey({ app: updated, key, rolled: true });
+    } else if (kind === "rollClient") {
+      const clientKey = newDemoClientKey(app.mode);
+      setApps((list) => list.map((a) => (a.id === app.id ? { ...a, clientKey } : a)));
+    } else {
+      setApps((list) => list.filter((a) => a.id !== app.id));
+    }
+    setPendingKeyAction(null);
   };
 
   const togglePlusAction = () => {
@@ -316,6 +344,12 @@ export function useDashboard() {
     setIsCreateAppOpen,
     revealedKey,
     setRevealedKey,
+    editingApp,
+    setEditingApp,
+    pendingKeyAction,
+    setPendingKeyAction,
+    updateApp,
+    confirmKeyAction,
     // header
     isNotifOpen,
     setIsNotifOpen,

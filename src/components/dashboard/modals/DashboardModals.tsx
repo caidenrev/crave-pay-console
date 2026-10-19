@@ -1,7 +1,7 @@
 import type { Merchant } from "../../../lib/data";
 import type { DashboardState } from "../useDashboard";
 import { InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal } from "./DetailModals";
-import { ConnectMerchantModal, CreateAppModal, TestInvoiceModal } from "./FormModals";
+import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, TestInvoiceModal } from "./FormModals";
 
 const DEMO_AVATARS: Merchant["avatarType"][] = ["sophie", "sam", "alex", "maya"];
 
@@ -49,7 +49,33 @@ export function DashboardModals({ d }: { d: DashboardState }) {
         <CreateAppModal merchants={d.merchants.filter((m) => m.status === "connected")} onClose={() => d.setIsCreateAppOpen(false)} onCreate={d.createApp} />
       )}
 
-      {revealedKey && <RevealKeyModal appName={revealedKey.app.name} apiKey={revealedKey.key} onClose={() => d.setRevealedKey(null)} />}
+      {revealedKey && (
+        <RevealKeyModal
+          appName={revealedKey.app.name}
+          apiKey={revealedKey.key}
+          clientKey={revealedKey.app.clientKey}
+          rolled={revealedKey.rolled}
+          onClose={() => d.setRevealedKey(null)}
+        />
+      )}
+
+      {d.editingApp && (
+        <EditAppModal
+          app={d.editingApp}
+          merchantName={d.merchantName(d.editingApp.merchantId)}
+          onClose={() => d.setEditingApp(null)}
+          onSave={(patch) => d.updateApp(d.editingApp!.id, patch)}
+        />
+      )}
+
+      {d.pendingKeyAction && (
+        <KeyActionModal
+          kind={d.pendingKeyAction.kind}
+          app={d.pendingKeyAction.app}
+          onClose={() => d.setPendingKeyAction(null)}
+          onConfirm={d.confirmKeyAction}
+        />
+      )}
 
       {d.isSettingsOpen && <SettingsModal onClose={() => d.setIsSettingsOpen(false)} />}
     </>

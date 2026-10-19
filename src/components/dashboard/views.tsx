@@ -1,4 +1,5 @@
-import { Briefcase, Building2, Info, KeyRound, Wallet } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Briefcase, Building2, ChevronRight, Info, KeyRound, Palette, Wallet } from "lucide-react";
 import { rupiah, rupiahShort } from "../../lib/data";
 import { BarsCard, KpiCard } from "./cards";
 import { primaryBtn, softBtn, panelClass } from "./styles";
@@ -9,7 +10,7 @@ import type { DashboardState } from "./useDashboard";
 type ViewProps = { d: DashboardState };
 
 const API_SAMPLE = `curl -X POST https://crave-payment-services-57oz.vercel.app/api/v2/invoices \\
-  -H "Authorization: Bearer $PAYMENT_GATEWAY_KEY" \\
+  -H "Authorization: Bearer $CRAVEPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"order_id":"INV-001","amount":25000,"expires_in_minutes":10}'`;
 
@@ -123,10 +124,34 @@ export function ApiKeysView({ d }: ViewProps) {
             <KeyRound className="w-4 h-4" /> Buat API key
           </button>
         </div>
-        <AppsTable apps={d.apps} merchantName={d.merchantName} />
+        <AppsTable
+          apps={d.apps}
+          merchantName={d.merchantName}
+          actions={{
+            onEdit: d.setEditingApp,
+            onRollSecret: (app) => d.setPendingKeyAction({ kind: "rollSecret", app }),
+            onRollClient: (app) => d.setPendingKeyAction({ kind: "rollClient", app }),
+            onDelete: (app) => d.setPendingKeyAction({ kind: "delete", app }),
+          }}
+        />
         <p className="mt-4 text-[11.5px] text-[#64748B] flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /> API key hanya tampil sekali saat dibuat. Gateway menyimpan hash-nya saja, jadi key yang hilang harus dibuat ulang.
+          <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /> Secret key hanya tampil sekali saat dibuat dan dipakai di server; gateway menyimpan hash-nya saja. Client key boleh dipakai di browser untuk popup checkout.
         </p>
+      </div>
+
+      <div className={`${panelClass} flex flex-wrap items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-[14px] bg-[#DCE2FF] flex items-center justify-center text-[#2D3FE7] flex-shrink-0">
+            <Palette className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-[16px] font-bold text-[#0F172A]">Tampilan Checkout</h2>
+            <p className="text-[12.5px] text-[#64748B]">Atur warna, logo, dan gaya popup QRIS untuk tiap merchant.</p>
+          </div>
+        </div>
+        <Link to="/dashboard/checkout" className={`${primaryBtn} inline-flex items-center gap-2`}>
+          Atur tampilan <ChevronRight className="w-4 h-4" />
+        </Link>
       </div>
 
       <div className={panelClass}>
@@ -134,7 +159,7 @@ export function ApiKeysView({ d }: ViewProps) {
         <p className="text-[12.5px] text-[#64748B] mb-4">Panggil dari server aplikasimu, jangan dari browser.</p>
         <ol className="space-y-3 text-[12.5px] text-[#334155] mb-4 list-decimal pl-5">
           <li>
-            Simpan API key di env server: <code className={codeClass}>PAYMENT_GATEWAY_KEY</code>
+            Simpan secret key di env server: <code className={codeClass}>CRAVEPAY_SECRET_KEY</code>
           </li>
           <li>
             Buat tagihan, tampilkan QR dari <code className={codeClass}>qris_string</code>

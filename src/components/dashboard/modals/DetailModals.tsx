@@ -182,10 +182,44 @@ export function InvoiceDetailModal({
   );
 }
 
-export function RevealKeyModal({ appName, apiKey, onClose }: { appName: string; apiKey: string; onClose: () => void }) {
+function KeyLabel({ title, hint }: { title: string; hint: string }) {
   return (
-    <Modal onClose={onClose} title={<ModalHeading title={<>API key untuk {appName}</>} subtitle="Salin sekarang. Key ini tidak akan ditampilkan lagi." />}>
+    <div className="mb-1.5">
+      <div className="text-[12.5px] font-bold text-[#0F172A]">{title}</div>
+      <div className="text-[11.5px] text-[#64748B]">{hint}</div>
+    </div>
+  );
+}
+
+export function RevealKeyModal({
+  appName,
+  apiKey,
+  clientKey,
+  rolled,
+  onClose,
+}: {
+  appName: string;
+  apiKey: string;
+  clientKey: string;
+  rolled?: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      onClose={onClose}
+      title={
+        <ModalHeading
+          title={rolled ? <>Secret key baru untuk {appName}</> : <>API key untuk {appName}</>}
+          subtitle={rolled ? "Key lama sudah dicabut. Ganti env server dengan key ini." : "Salin secret key sekarang. Key ini tidak akan ditampilkan lagi."}
+        />
+      }
+    >
+      <KeyLabel title="Secret key (server)" hint="Simpan di env server. Jangan taruh di aplikasi frontend atau repo." />
       <CodeBlock code={apiKey} />
+      <div className="mt-4">
+        <KeyLabel title="Client key (browser)" hint="Untuk popup checkout. Aman ditaruh di halaman web; selalu bisa dilihat lagi di tab API Key." />
+        <CodeBlock code={clientKey} />
+      </div>
       <p className="mt-3 text-[11.5px] text-[#92400E] bg-[#FEF3C7] rounded-[12px] px-3 py-2">Mode demo: key ini hanya contoh dan tidak berlaku di gateway.</p>
       <div className="mt-5 flex justify-end">
         <button onClick={onClose} className={primaryBtn}>

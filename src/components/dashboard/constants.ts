@@ -3,6 +3,8 @@ import type { InvoiceStatus, Merchant } from "../../lib/data";
 export type NavTab = "Ringkasan" | "Merchant" | "Transaksi" | "API Key" | "Analitik";
 export type InvoiceFilter = "Menunggu" | "Lunas" | "Kedaluwarsa" | "Semua";
 export type MerchantFilter = "Semua" | "Live" | "Test" | "Perlu Login";
+/** Aksi berisiko pada aplikasi yang perlu dikonfirmasi dulu. */
+export type KeyAction = "rollSecret" | "rollClient" | "delete";
 
 export const NAV_ITEMS: NavTab[] = ["Ringkasan", "Merchant", "Transaksi", "API Key", "Analitik"];
 export const INVOICE_FILTERS = ["Menunggu", "Lunas", "Kedaluwarsa", "Semua"] as const;
