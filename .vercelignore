@@ -1,0 +1,6 @@
+# Jangan unggah env lokal saat deploy lewat CLI (mis. VITE_GATEWAY_URL ke preview gateway).
+.env
+.env.*
+!.env.example
+node_modules
+dist
