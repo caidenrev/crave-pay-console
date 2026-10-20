@@ -29,13 +29,9 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
         <div className="absolute top-1/2 -left-20 w-48 h-48 bg-[#4C6FE0]/40 rounded-full blur-2xl" />
 
         <div className="relative z-10 flex flex-col items-center justify-start pt-[60px] md:pt-0 md:items-start md:justify-center h-full px-6 md:px-16 md:-translate-y-12">
-          <div className="flex items-center gap-4 md:gap-5">
-            <span className="w-16 h-16 md:w-20 md:h-20 rounded-[22px] bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
-              <BrandLogoIcon color="#FFFFFF" size={40} />
-            </span>
-            <h1 className="text-[34px] md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-              Crave <span className="text-[#8EC5FF]">Pay</span>
-            </h1>
+          <div className="flex items-center gap-3 md:gap-4">
+            <BrandLogoIcon color="#FFFFFF" size={48} />
+            <h1 className="text-[34px] md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">Crave Pay</h1>
           </div>
           <p className="hidden md:block mt-6 text-white/75 text-left max-w-sm text-base leading-relaxed font-medium">
             Gateway QRIS untuk toko dan aplikasimu. Kelola merchant, API key, dan transaksi dari satu dashboard.
