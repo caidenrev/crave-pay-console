@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import { OwnerAvatar } from "../art";
 import { organization } from "../../lib/data";
@@ -6,6 +7,10 @@ import type { DashboardState } from "./useDashboard";
 
 /** Tombol profil pemilik di kolom kanan dengan menu tarik-turun. */
 export function ProfileMenu({ d }: { d: DashboardState }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const email = user?.email ?? organization.owner.email;
+  const displayName = (user?.user_metadata?.full_name as string | undefined) || email.split("@")[0]!;
   return (
     <div className="relative">
       <button
@@ -16,8 +21,8 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
         <div className="flex items-center gap-3 min-w-0">
           <OwnerAvatar />
           <div className="min-w-0">
-            <div className="text-[13.5px] font-bold text-[#0F172A] leading-tight truncate">{organization.owner.name}</div>
-            <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5 truncate">{organization.owner.email}</div>
+            <div className="text-[13.5px] font-bold text-[#0F172A] leading-tight truncate">{displayName}</div>
+            <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5 truncate">{email}</div>
           </div>
         </div>
         <ChevronDown className="w-4 h-4 text-[#64748B] mr-1 stroke-[2] flex-shrink-0" />
@@ -36,9 +41,15 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
           >
             Pengaturan & tim
           </button>
-          <Link to="/" className="block px-3 py-2 rounded-[10px] text-[12.5px] font-semibold hover:bg-[#F3F6FA]">
-            Keluar dari demo
-          </Link>
+          <button
+            className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+            onClick={async () => {
+              await signOut();
+              navigate("/masuk", { replace: true });
+            }}
+          >
+            Keluar
+          </button>
         </div>
       )}
     </div>

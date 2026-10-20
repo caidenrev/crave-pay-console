@@ -2,23 +2,48 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./index.css";
+import { AuthProvider } from "./auth/AuthProvider";
+import { AuthLinkRedirect, RequireAuth } from "./auth/RequireAuth";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import CheckoutSettings from "./pages/CheckoutSettings";
 import PayDemo from "./pages/PayDemo";
 import CheckoutPage from "./pages/CheckoutPage";
+import LoginPage from "./pages/auth/LoginPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import SetPasswordPage from "./pages/auth/SetPasswordPage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/dashboard/checkout" element={<CheckoutSettings />} />
-        <Route path="/pay/demo" element={<PayDemo />} />
-        <Route path="/i/:token" element={<CheckoutPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <AuthLinkRedirect />
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/masuk" element={<LoginPage />} />
+          <Route path="/lupa-password" element={<ForgotPasswordPage />} />
+          <Route path="/atur-password" element={<SetPasswordPage />} />
+          <Route
+            path="/dashboard"
+            element={
+              <RequireAuth>
+                <Dashboard />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/dashboard/checkout"
+            element={
+              <RequireAuth>
+                <CheckoutSettings />
+              </RequireAuth>
+            }
+          />
+          <Route path="/pay/demo" element={<PayDemo />} />
+          <Route path="/i/:token" element={<CheckoutPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   </React.StrictMode>,
 );
