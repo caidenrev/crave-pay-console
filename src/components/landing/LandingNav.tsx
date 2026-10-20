@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { navItems, type NavItem } from "../../content/landing";
 import { CraveLogo } from "./CraveLogo";
@@ -43,7 +44,10 @@ export const LandingNav: React.FC = () => {
       {/* pengganti tempat navbar di alur halaman, supaya isi hero tidak bergeser */}
       <div aria-hidden="true" className="h-[57.5px] md:h-[65.5px]" />
 
-      <header className={`fixed inset-x-0 z-50 flex justify-center pointer-events-none transition-[top] duration-500 ease-out ${compact ? "top-3" : "top-6"}`}>
+      {/* di-portal ke <body>: di dalam hero, z-index navbar terkurung lapisan hero
+          dan tertimpa section di bawahnya */}
+      {createPortal(
+      <header className={`fixed inset-x-0 z-[100] flex justify-center pointer-events-none transition-[top] duration-500 ease-out ${compact ? "top-3" : "top-6"}`}>
         <div
           className={`pointer-events-auto flex items-center justify-between border rounded-full transition-all duration-500 ease-out ${
             compact
@@ -91,7 +95,9 @@ export const LandingNav: React.FC = () => {
             Masuk
           </Link>
         </div>
-      </header>
+      </header>,
+      document.body,
+      )}
     </>
   );
 };
