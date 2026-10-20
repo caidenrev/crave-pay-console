@@ -24,6 +24,7 @@ import {
   type NavTab,
 } from "./constants";
 import { consoleActions, loadConsole, type ConsoleData } from "../../lib/consoleApi";
+import { useTeam } from "./useTeam";
 
 /** Semua state, angka turunan, dan aksi dashboard, berangkat dari data asli gateway. */
 export function useDashboard(initial: ConsoleData) {
@@ -329,12 +330,20 @@ export function useDashboard(initial: ConsoleData) {
   };
   const appAction = (fn: () => void, what: string) => (canManageApps ? fn() : deny(what));
   const openTestInvoice = () => soon("Buat tagihan uji");
+  const team = useTeam(org, user);
+  const openInvite = () => {
+    if (!team.canInvite) return soon("Undang anggota — perlu peran Owner atau Admin");
+    if (!team.invitesEnabled) return soon("Undang anggota — aktifkan dulu SUPABASE_SERVICE_ROLE_KEY di gateway");
+    team.setIsInviteOpen(true);
+  };
   const togglePlusAction = () => {
     if (activeNav === "Merchant") openConnect();
     else if (activeNav === "API Key") openCreateApp();
+    else if (activeNav === "Tim") openInvite();
     else openTestInvoice();
   };
-  const plusTitle = activeNav === "Merchant" ? "Hubungkan merchant" : activeNav === "API Key" ? "Buat API key" : "Buat tagihan uji";
+  const plusTitle =
+    activeNav === "Merchant" ? "Hubungkan merchant" : activeNav === "API Key" ? "Buat API key" : activeNav === "Tim" ? "Undang anggota" : "Buat tagihan uji";
 
   return {
     // navigasi & data
@@ -459,6 +468,9 @@ export function useDashboard(initial: ConsoleData) {
     comingSoon,
     setComingSoon,
     soon,
+    // tim
+    team,
+    openInvite,
     // akun & organisasi
     user,
     org,

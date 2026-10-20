@@ -7,6 +7,7 @@ import { HeaderActions } from "../components/dashboard/HeaderActions";
 import { LeftColumn } from "../components/dashboard/LeftColumn";
 import { DashboardModals } from "../components/dashboard/modals/DashboardModals";
 import { RightColumn } from "../components/dashboard/RightColumn";
+import { TeamView } from "../components/dashboard/TeamView";
 import { useDashboard } from "../components/dashboard/useDashboard";
 import { AnalyticsView, ApiKeysView, MerchantsView, OverviewView, TransactionsView } from "../components/dashboard/views";
 import { loadConsole, type ConsoleData, type ConsoleLoad } from "../lib/consoleApi";
@@ -57,6 +58,7 @@ function DashboardView({ data }: { data: ConsoleData }) {
             {activeNav === "API Key" && <ApiKeysView d={d} />}
             {activeNav === "Analitik" && <AnalyticsView d={d} />}
             {activeNav === "Merchant" && <MerchantsView d={d} />}
+            {activeNav === "Tim" && <TeamView d={d} />}
           </div>
 
           <RightColumn d={d} />

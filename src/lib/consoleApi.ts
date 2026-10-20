@@ -121,6 +121,33 @@ export function consoleActions(orgId: string) {
 
 export type ConsoleActions = ReturnType<typeof consoleActions>;
 
+export type MemberRole = ConsoleOrg["role"];
+
+export interface Member {
+  user_id: string;
+  email: string;
+  role: MemberRole;
+  status: "active" | "invited";
+  invited_by: string;
+  invited_at: string;
+  joined_at?: string;
+}
+
+/** Anggota tim satu org. Semua melempar ConsoleError bila gagal. */
+export function teamActions(orgId: string) {
+  const path = (userId: string) => `members/${encodeURIComponent(userId)}`;
+  return {
+    list: () => request<{ members: Member[]; invites_enabled: boolean }>("GET", "members", orgId),
+    invite: (email: string, role: MemberRole) =>
+      request<{ member: Member; email_sent: boolean }>("POST", "members", orgId, { email, role }),
+    setRole: (userId: string, role: MemberRole) => request<{ member: Member }>("PATCH", path(userId), orgId, { role }),
+    remove: (userId: string) => request<{ success: boolean }>("DELETE", path(userId), orgId),
+    resend: (userId: string) => request<{ email_sent: boolean }>("POST", `${path(userId)}/resend`, orgId),
+  };
+}
+
+export type TeamActions = ReturnType<typeof teamActions>;
+
 export const errorText = (err: unknown) => (err instanceof Error ? err.message : "Terjadi kesalahan. Coba lagi.");
 
 const AVATARS: AvatarType[] = ["sophie", "sam", "alex", "maya"];
