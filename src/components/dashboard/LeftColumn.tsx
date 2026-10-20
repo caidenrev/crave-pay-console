@@ -1,11 +1,10 @@
 import { Award, CalendarCheck, FileCheck2, FileText, Hourglass, Receipt, TrendingUp } from "lucide-react";
-import { organization, pct } from "../../lib/data";
+import { pct } from "../../lib/data";
 import { AssistantCard, ScoreCard } from "./cards";
 import { SEGMENT_COLORS } from "./constants";
 import { TopBar } from "./TopBar";
 import type { DashboardState } from "./useDashboard";
 
-const firstName = organization.owner.name.split(" ")[0]!;
 const [BLUE, GREEN, NAVY] = SEGMENT_COLORS;
 
 /** Ringkasan, Transaksi, API Key, Analitik: tingkat pembayaran + asisten transaksi. */
@@ -27,11 +26,11 @@ function OverviewLeft({ d }: { d: DashboardState }) {
       />
 
       <AssistantCard
-        firstName={firstName}
+        firstName={d.displayName}
         corner={{ title: "Buka dokumentasi", onClick: () => d.setActiveNav("API Key") }}
         heading="Mau cek apa hari ini?"
         actions={[
-          { icon: FileText, label: "Buat Tagihan Uji", onClick: () => d.setIsTestInvoiceOpen(true) },
+          { icon: FileText, label: "Buat Tagihan Uji", onClick: d.openTestInvoice },
           {
             icon: Hourglass,
             multiline: true,
@@ -96,11 +95,11 @@ function MerchantLeft({ d }: { d: DashboardState }) {
       />
 
       <AssistantCard
-        firstName={firstName}
-        corner={{ title: "Hubungkan merchant", onClick: () => d.setIsConnectOpen(true) }}
+        firstName={d.displayName}
+        corner={{ title: "Hubungkan merchant", onClick: d.openConnect }}
         heading="Perlu cek merchant?"
         actions={[
-          { icon: FileText, label: "Hubungkan Merchant", onClick: () => d.setIsConnectOpen(true) },
+          { icon: FileText, label: "Hubungkan Merchant", onClick: d.openConnect },
           {
             icon: Receipt,
             multiline: true,

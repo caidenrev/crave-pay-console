@@ -25,6 +25,8 @@ export interface Merchant {
   qrisSet: boolean;
   segment: "Live" | "Test";
   connectedAt: string;
+  /** ID merchant di Shopee Partner (data asli dari gateway). */
+  shopeeMerchantId?: string;
 }
 
 export interface AppItem {

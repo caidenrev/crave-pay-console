@@ -2,14 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import { OwnerAvatar } from "../art";
-import { organization } from "../../lib/data";
 import type { DashboardState } from "./useDashboard";
 
 /** Tombol profil pemilik di kolom kanan dengan menu tarik-turun. */
 export function ProfileMenu({ d }: { d: DashboardState }) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const email = user?.email ?? organization.owner.email;
+  const email = user?.email ?? d.user.email;
   const displayName = (user?.user_metadata?.full_name as string | undefined) || email.split("@")[0]!;
   return (
     <div className="relative">
@@ -30,7 +29,7 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
       {d.isProfileOpen && (
         <div className="absolute right-0 top-[calc(100%+8px)] z-30 w-full bg-white rounded-[16px] p-2 card-shadow border border-[#E2E8F0] animate-fade-in">
           <div className="px-3 py-2 text-[11.5px] text-[#64748B]">
-            Organisasi: <b className="text-[#0F172A]">{organization.name}</b>
+            Organisasi: <b className="text-[#0F172A]">{d.org.name}</b> · <span className="capitalize">{d.org.role}</span>
           </div>
           <button
             className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold hover:bg-[#F3F6FA] cursor-pointer"

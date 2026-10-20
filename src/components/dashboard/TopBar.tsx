@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Mail, PlusCircle } from "lucide-react";
 import { BrandLogoIcon, TeamAvatar1, TeamAvatar2, TeamAvatar3, TeamAvatar4 } from "../art";
-import { team } from "../../lib/data";
 import { NAV_ITEMS } from "./constants";
 import { roundIconBtn } from "./styles";
 import type { DashboardState } from "./useDashboard";
@@ -42,13 +41,13 @@ export function TopBar({ d }: { d: DashboardState }) {
           <path d="M0 0 H25 C11 0 0 11 0 25 V0 Z" fill="currentColor" />
         </svg>
 
-        <button className="flex items-center cursor-pointer" title="Anggota tim" onClick={() => d.setIsSettingsOpen(true)}>
+        <button className="flex items-center cursor-pointer" title={d.merchantLayout ? `${d.merchants.length} merchant terhubung` : `${d.apps.length} aplikasi · pengaturan organisasi`} onClick={() => d.setIsSettingsOpen(true)}>
           <TeamAvatar1 />
           <TeamAvatar2 />
           <TeamAvatar3 />
           <TeamAvatar4 />
           <div className="w-8 h-8 rounded-full bg-[#22C55E] border-2 border-white -ml-2.5 flex items-center justify-center text-[11.5px] font-extrabold text-[#0F172A]">
-            {d.merchantLayout ? `${d.merchants.length}` : `${team.length}`}
+            {d.merchantLayout ? `${d.merchants.length}` : `${d.apps.length}`}
           </div>
         </button>
 

@@ -76,7 +76,7 @@ function MerchantRight({ d }: { d: DashboardState }) {
       <PromoCard
         lines={["Tambah toko ShopeePay", "lewat OTP"]}
         cta="Hubungkan Merchant"
-        onClick={() => d.setIsConnectOpen(true)}
+        onClick={d.openConnect}
         illustration={<ClientOnboardingIllustration />}
       />
     </>
