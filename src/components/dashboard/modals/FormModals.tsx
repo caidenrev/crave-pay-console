@@ -1,17 +1,20 @@
 import React, { useState } from "react";
-import { organization, rupiah, type AppItem, type Merchant, type Mode } from "../../../lib/data";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions } from "../../../lib/consoleApi";
+import type { AppItem, Merchant } from "../../../lib/data";
 import type { KeyAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
 
 /** Label + kontrol form. */
-function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div>
       <label htmlFor={id} className={labelClass}>
         {label}
       </label>
       {children}
+      {hint && <p className="mt-1 text-[11.5px] text-[#64748B]">{hint}</p>}
     </div>
   );
 }
@@ -21,47 +24,104 @@ function FormActions({ children }: { children: React.ReactNode }) {
   return <div className="flex items-center justify-end gap-2.5 pt-2">{children}</div>;
 }
 
+function ErrorNote({ children }: { children: React.ReactNode }) {
+  return (
+    <div role="alert" className="flex items-start gap-2 rounded-[12px] bg-[#FEF2F2] px-3 py-2.5 text-[12px] text-[#B91C1C]">
+      <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+      <div>{children}</div>
+    </div>
+  );
+}
+
+function SubmitBtn({ busy, disabled, children }: { busy: boolean; disabled?: boolean; children: React.ReactNode }) {
+  return (
+    <button type="submit" className={`${primaryBtn} inline-flex items-center gap-2`} disabled={busy || disabled}>
+      {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+/** Menjalankan aksi async dengan status sibuk & pesan error. */
+function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, setError, run };
+}
+
+const qrisLooksValid = (q: string) => !q.trim() || q.trim().startsWith("000201");
+
+/* ----------------------------------------------------------- hubungkan merchant */
+
+type ConnectStep =
+  | { kind: "form" }
+  | { kind: "otp"; challengeId: string; phone: string; attemptsLeft?: number }
+  | { kind: "select"; verificationId: string; merchants: { id: string; name: string; active: boolean }[] };
+
+/**
+ * Hubungkan toko ShopeePay lewat login Shopee Partner + OTP.
+ * Password Shopee dan OTP hanya diteruskan ke gateway, tidak disimpan.
+ */
 export function ConnectMerchantModal({
+  api,
   onClose,
   onConnected,
-  avatarFor,
-  count,
 }: {
+  api: ConsoleActions;
   onClose: () => void;
-  onConnected: (m: Merchant) => void;
-  avatarFor: (n: number) => Merchant["avatarType"];
-  count: number;
+  onConnected: (merchantName: string) => Promise<void> | void;
 }) {
-  const [step, setStep] = useState<"form" | "otp">("form");
-  const [name, setName] = useState("");
+  const [step, setStep] = useState<ConnectStep>({ kind: "form" });
   const [phone, setPhone] = useState("");
-  const [channel, setChannel] = useState<"WhatsApp" | "SMS">("WhatsApp");
+  const [password, setPassword] = useState("");
+  const [showPass, setShowPass] = useState(false);
+  const [channel, setChannel] = useState<number>(OTP_CHANNEL.WhatsApp);
   const [qris, setQris] = useState("");
   const [otp, setOtp] = useState("");
-  const qrisOk = !qris.trim() || qris.trim().startsWith("000201");
+  const [pick, setPick] = useState("");
+  const { busy, error, setError, run } = useAction();
+  const qrisOk = qrisLooksValid(qris);
+
+  const finish = async (res: Awaited<ReturnType<ConsoleActions["otpVerify"]>>) => {
+    if (res.status === "MERCHANT_SELECTION_NEEDED") {
+      setPick(res.merchants[0]?.id ?? "");
+      setStep({ kind: "select", verificationId: res.verification_id, merchants: res.merchants });
+      return;
+    }
+    setPassword("");
+    await onConnected(res.merchant.name || "Merchant");
+  };
+
+  const subtitle =
+    step.kind === "form" ? "Langkah 1 dari 2 · Akun Shopee Partner" : step.kind === "otp" ? `Langkah 2 dari 2 · Kode OTP dikirim ke ${step.phone}` : "Pilih merchant yang akan dihubungkan";
 
   return (
-    <Modal
-      onClose={onClose}
-      title={
-        <ModalHeading
-          title="Hubungkan Merchant"
-          subtitle={step === "form" ? "Langkah 1 dari 2 · Akun Shopee Partner" : "Langkah 2 dari 2 · Kode OTP"}
-        />
-      }
-    >
-      {step === "form" ? (
+    <Modal onClose={onClose} title={<ModalHeading title="Hubungkan Merchant ShopeePay" subtitle={subtitle} />}>
+      {step.kind === "form" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!name.trim() || !phone.trim() || !qrisOk) return;
-            setStep("otp");
+            if (!phone.trim() || !qrisOk) return;
+            void run(async () => {
+              const res = await api.otpRequest(phone.trim(), password, channel);
+              setOtp("");
+              setStep({ kind: "otp", challengeId: res.challenge_id, phone: res.phone });
+            });
           }}
           className="space-y-3.5"
         >
-          <Field id="cm-name" label="Nama toko">
-            <input id="cm-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="cth. Kopi Senja Cihampelas" className={inputClass} />
-          </Field>
+          {error && <ErrorNote>{error}</ErrorNote>}
           <div className="grid grid-cols-[1fr_auto] gap-3">
             <Field id="cm-phone" label="Nomor HP Shopee Partner">
               <input
@@ -69,26 +129,47 @@ export function ConnectMerchantModal({
                 required
                 type="tel"
                 inputMode="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="0812xxxxxxx"
                 className={inputClass}
               />
             </Field>
-            <Field id="cm-channel" label="Kirim lewat">
-              <select id="cm-channel" value={channel} onChange={(e) => setChannel(e.target.value as "WhatsApp" | "SMS")} className={`${inputClass} font-semibold`}>
-                <option value="WhatsApp">WhatsApp</option>
-                <option value="SMS">SMS</option>
+            <Field id="cm-channel" label="Kirim OTP lewat">
+              <select id="cm-channel" value={channel} onChange={(e) => setChannel(Number(e.target.value))} className={`${inputClass} font-semibold`}>
+                <option value={OTP_CHANNEL.WhatsApp}>WhatsApp</option>
+                <option value={OTP_CHANNEL.SMS}>SMS</option>
               </select>
             </Field>
           </div>
-          <Field id="cm-qris" label="QRIS statis toko (bisa diatur nanti)">
+          <Field id="cm-password" label="Password Shopee Partner" hint="Hanya diteruskan ke Shopee untuk meminta OTP, tidak disimpan.">
+            <div className="relative">
+              <input
+                id="cm-password"
+                type={showPass ? "text" : "password"}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputClass} pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPass((v) => !v)}
+                aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-[8px] text-[#64748B] hover:bg-[#E2E8F0] flex items-center justify-center cursor-pointer"
+              >
+                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </Field>
+          <Field id="cm-qris" label="QRIS statis toko (opsional, bisa diatur nanti)">
             <textarea
               id="cm-qris"
               rows={3}
               value={qris}
               onChange={(e) => setQris(e.target.value)}
-              placeholder="Tempel kode QRIS statis toko di sini (diawali 000201...)"
+              placeholder="Tempel kode QRIS statis toko (diawali 000201...)"
               className={`${inputClass} font-mono text-[11.5px]`}
             />
             {!qrisOk && <p className="mt-1 text-[11.5px] text-[#DC2626]">Kode QRIS statis selalu diawali 000201.</p>}
@@ -97,36 +178,39 @@ export function ConnectMerchantModal({
             <button type="button" onClick={onClose} className={softBtn}>
               Batal
             </button>
-            <button type="submit" className={primaryBtn} disabled={!name.trim() || !phone.trim() || !qrisOk}>
+            <SubmitBtn busy={busy} disabled={!phone.trim() || !qrisOk}>
               Kirim Kode OTP
-            </button>
+            </SubmitBtn>
           </FormActions>
         </form>
-      ) : (
+      )}
+
+      {step.kind === "otp" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (otp.length !== 6) return;
-            onConnected({
-              id: `mch_demo_${Date.now().toString(36)}`,
-              name: name.trim(),
-              handle: `@${name.trim().toLowerCase().replace(/[^a-z0-9]+/g, ".")}`,
-              ownerName: organization.owner.name,
-              email: organization.owner.email,
-              phone: phone.trim(),
-              storeId: String(22421000 + count * 7),
-              avatarType: avatarFor(count),
-              status: "connected",
-              qrisSet: !!qris.trim(),
-              segment: "Live",
-              connectedAt: new Date().toISOString(),
+            void run(async () => {
+              try {
+                await finish(await api.otpVerify(step.challengeId, otp, qris.trim()));
+              } catch (err) {
+                // kode salah: gateway memberi challenge baru untuk mencoba lagi
+                if (err instanceof ConsoleError && typeof err.body["challenge_id"] === "string") {
+                  setStep({ ...step, challengeId: err.body["challenge_id"] as string, attemptsLeft: err.body["attempts_left"] as number });
+                  setOtp("");
+                }
+                throw err;
+              }
             });
           }}
           className="space-y-3.5"
         >
-          <p className="text-[12.5px] text-[#334155]">
-            Kode 6 digit dikirim lewat {channel} ke <b>{phone}</b>.
-          </p>
+          {error && (
+            <ErrorNote>
+              {error}
+              {step.attemptsLeft !== undefined && <> · sisa {step.attemptsLeft} percobaan</>}
+            </ErrorNote>
+          )}
           <input
             id="cm-otp"
             autoFocus
@@ -138,14 +222,57 @@ export function ConnectMerchantModal({
             aria-label="Kode OTP"
             className={`${inputClass} text-center text-[20px] tracking-[0.5em] font-extrabold`}
           />
-          <p className="text-[11.5px] text-[#92400E] bg-[#FEF3C7] rounded-[12px] px-3 py-2">Mode demo: OTP tidak benar-benar dikirim. Masukkan 6 angka apa saja.</p>
           <FormActions>
-            <button type="button" onClick={() => setStep("form")} className={softBtn}>
-              Ganti nomor
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                setStep({ kind: "form" });
+              }}
+              className={softBtn}
+            >
+              Kirim ulang / ganti nomor
             </button>
-            <button type="submit" className={primaryBtn} disabled={otp.length !== 6}>
+            <SubmitBtn busy={busy} disabled={otp.length !== 6}>
               Verifikasi & Hubungkan
+            </SubmitBtn>
+          </FormActions>
+        </form>
+      )}
+
+      {step.kind === "select" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!pick) return;
+            void run(async () => finish(await api.otpComplete(step.verificationId, pick, qris.trim())));
+          }}
+          className="space-y-3"
+        >
+          {error && <ErrorNote>{error}</ErrorNote>}
+          <div className="space-y-2" role="radiogroup" aria-label="Pilih merchant">
+            {step.merchants.map((m) => (
+              <label
+                key={m.id}
+                className={`flex items-center justify-between gap-3 rounded-[12px] border px-3.5 py-3 cursor-pointer ${
+                  pick === m.id ? "border-[#2D3FE7] bg-[#EEF1FF]" : "border-[#E2E8F0] hover:bg-[#F8FAFC]"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <input type="radio" name="merchant" value={m.id} checked={pick === m.id} onChange={() => setPick(m.id)} />
+                  <span className="text-[13px] font-bold text-[#0F172A]">{m.name || m.id}</span>
+                </span>
+                <span className="text-[11px] text-[#64748B] font-mono">{m.id}</span>
+              </label>
+            ))}
+          </div>
+          <FormActions>
+            <button type="button" onClick={onClose} className={softBtn}>
+              Batal
             </button>
+            <SubmitBtn busy={busy} disabled={!pick}>
+              Hubungkan
+            </SubmitBtn>
           </FormActions>
         </form>
       )}
@@ -153,54 +280,92 @@ export function ConnectMerchantModal({
   );
 }
 
-export function TestInvoiceModal({
-  apps,
+/* --------------------------------------------------------------- QRIS statis */
+
+export function StaticQrisModal({ merchant, onClose, onSave }: { merchant: Merchant; onClose: () => void; onSave: (qris: string) => Promise<void> }) {
+  const [qris, setQris] = useState("");
+  const { busy, error, run } = useAction();
+  const ok = qris.trim() !== "" && qrisLooksValid(qris);
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="QRIS statis toko" subtitle={merchant.name} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ok) void run(() => onSave(qris.trim()));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="sq-qris" label="Kode QRIS statis" hint="Salin dari QRIS statis tokomu di aplikasi Shopee Partner. QR tagihan dibuat dari kode ini dengan nominal pas.">
+          <textarea
+            id="sq-qris"
+            rows={4}
+            autoFocus
+            value={qris}
+            onChange={(e) => setQris(e.target.value)}
+            placeholder="000201010211..."
+            className={`${inputClass} font-mono text-[11.5px]`}
+          />
+        </Field>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!ok}>
+            Simpan
+          </SubmitBtn>
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- aplikasi */
+
+export function CreateAppModal({
+  merchants,
   onClose,
   onCreate,
 }: {
-  apps: AppItem[];
+  merchants: Merchant[];
   onClose: () => void;
-  onCreate: (appId: string, amount: number) => void;
+  onCreate: (name: string, merchantId: string) => Promise<void>;
 }) {
-  const [appId, setAppId] = useState(apps[0]?.id ?? "");
-  const [amount, setAmount] = useState("10000");
-  const value = Number(amount);
-  const valid = Number.isInteger(value) && value >= 1 && value <= 100_000_000 && !!appId;
+  const [name, setName] = useState("");
+  const [merchantId, setMerchantId] = useState(merchants[0]?.id ?? "");
+  const { busy, error, run } = useAction();
   return (
-    <Modal onClose={onClose} title={<ModalHeading title="Buat Tagihan Uji" subtitle="Mode test: tidak ada uang sungguhan yang berpindah." />}>
-      {apps.length === 0 ? (
-        <p className="text-[12.5px] text-[#64748B]">Belum ada aplikasi mode test. Buat dulu di menu API Key.</p>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (valid) onCreate(appId, value);
-          }}
-          className="space-y-3.5"
-        >
-          <Field id="ti-app" label="Aplikasi">
-            <select id="ti-app" value={appId} onChange={(e) => setAppId(e.target.value)} className={`${inputClass} font-semibold`}>
-              {apps.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="ti-amount" label="Nominal (Rp)">
-            <input id="ti-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} className={inputClass} />
-            <p className="mt-1 text-[11.5px] text-[#64748B]">{valid ? rupiah(value) : "Nominal 1 sampai 100.000.000"}</p>
-          </Field>
-          <FormActions>
-            <button type="button" onClick={onClose} className={softBtn}>
-              Batal
-            </button>
-            <button type="submit" className={primaryBtn} disabled={!valid}>
-              Buat Tagihan
-            </button>
-          </FormActions>
-        </form>
-      )}
+    <Modal onClose={onClose} title={<ModalHeading title="Buat API Key" subtitle="Satu merchant bisa dipakai banyak aplikasi atau proyek." />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (name.trim() && merchantId) void run(() => onCreate(name.trim(), merchantId));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="ca-name" label="Nama aplikasi / proyek">
+          <input id="ca-name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="cth. Booking Lapangan" className={inputClass} />
+        </Field>
+        <Field id="ca-merchant" label="Merchant penerima pembayaran">
+          <select id="ca-merchant" value={merchantId} onChange={(e) => setMerchantId(e.target.value)} className={`${inputClass} font-semibold`}>
+            {merchants.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <p className="text-[11.5px] text-[#64748B]">Secret key hanya ditampilkan sekali setelah dibuat. Client key bisa dilihat lagi kapan saja.</p>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!name.trim() || !merchantId}>
+            Buat Key
+          </SubmitBtn>
+        </FormActions>
+      </form>
     </Modal>
   );
 }
@@ -210,29 +375,35 @@ export function EditAppModal({
   merchantName,
   onClose,
   onSave,
+  onTestWebhook,
 }: {
   app: AppItem;
   merchantName: string;
   onClose: () => void;
-  onSave: (patch: { name: string; webhookUrl: string | null }) => void;
+  onSave: (patch: { name: string; webhookUrl: string | null }) => Promise<void>;
+  onTestWebhook: () => Promise<string>;
 }) {
   const [name, setName] = useState(app.name);
   const [webhook, setWebhook] = useState(app.webhookUrl ?? "");
+  const [testNote, setTestNote] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
   const webhookOk = !webhook.trim() || /^https:\/\/\S+$/.test(webhook.trim());
   const valid = !!name.trim() && webhookOk;
+  const savedWebhook = !!app.webhookUrl && webhook.trim() === app.webhookUrl;
   return (
-    <Modal onClose={onClose} title={<ModalHeading title="Edit Aplikasi" subtitle={`${merchantName} · mode ${app.mode === "live" ? "live" : "test"}`} />}>
+    <Modal onClose={onClose} title={<ModalHeading title="Edit Aplikasi" subtitle={merchantName} />}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid) onSave({ name: name.trim(), webhookUrl: webhook.trim() || null });
+          if (valid) void run(() => onSave({ name: name.trim(), webhookUrl: webhook.trim() || null }));
         }}
         className="space-y-3.5"
       >
+        {error && <ErrorNote>{error}</ErrorNote>}
         <Field id="ea-name" label="Nama aplikasi">
-          <input id="ea-name" required value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+          <input id="ea-name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
         </Field>
-        <Field id="ea-webhook" label="URL webhook (opsional)">
+        <Field id="ea-webhook" label="URL webhook (opsional)" hint="Gateway mengirim invoice.paid / invoice.expired ke URL ini, ditandatangani dengan secret webhook.">
           <input
             id="ea-webhook"
             type="url"
@@ -243,14 +414,28 @@ export function EditAppModal({
           />
           {!webhookOk && <p className="mt-1 text-[11.5px] text-[#DC2626]">URL webhook harus diawali https://</p>}
         </Field>
-        <p className="text-[11.5px] text-[#64748B]">Mode dan merchant tidak bisa diubah. Buat aplikasi baru kalau perlu mode atau merchant lain.</p>
+        {savedWebhook && (
+          <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[#F3F6FA] px-3 py-2">
+            <span className="text-[11.5px] text-[#334155]">{testNote ?? "Kirim event ping untuk menguji URL webhook."}</span>
+            <button
+              type="button"
+              className={`${softBtn} !py-1.5 !text-[11.5px] flex-shrink-0`}
+              onClick={() => {
+                setTestNote("Mengirim ping…");
+                onTestWebhook().then(setTestNote, (err) => setTestNote(errorText(err)));
+              }}
+            >
+              Kirim ping
+            </button>
+          </div>
+        )}
         <FormActions>
           <button type="button" onClick={onClose} className={softBtn}>
             Batal
           </button>
-          <button type="submit" className={primaryBtn} disabled={!valid}>
+          <SubmitBtn busy={busy} disabled={!valid}>
             Simpan
-          </button>
+          </SubmitBtn>
         </FormActions>
       </form>
     </Modal>
@@ -270,28 +455,30 @@ const KEY_ACTION_COPY: Record<KeyAction, { title: string; body: string; confirm:
   },
   delete: {
     title: "Hapus aplikasi?",
-    body: "Secret key dan client key aplikasi ini langsung dicabut. Riwayat transaksinya tetap tersimpan.",
+    body: "Secret key, client key, dan webhook aplikasi ini langsung dicabut. Riwayat transaksinya tetap tersimpan.",
     confirm: "Hapus aplikasi",
   },
 };
 
 /** Konfirmasi aksi berisiko. Hapus wajib mengetik nama aplikasi. */
-export function KeyActionModal({ kind, app, onClose, onConfirm }: { kind: KeyAction; app: AppItem; onClose: () => void; onConfirm: () => void }) {
+export function KeyActionModal({ kind, app, onClose, onConfirm }: { kind: KeyAction; app: AppItem; onClose: () => void; onConfirm: () => Promise<void> }) {
   const copy = KEY_ACTION_COPY[kind];
   const [typed, setTyped] = useState("");
+  const { busy, error, run } = useAction();
   const needsName = kind === "delete";
   const ok = !needsName || typed.trim() === app.name;
   const dangerBtn =
-    "px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed";
+    "px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2";
   return (
     <Modal onClose={onClose} title={<ModalHeading title={copy.title} subtitle={app.name} />}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) onConfirm();
+          if (ok) void run(onConfirm);
         }}
         className="space-y-3.5"
       >
+        {error && <ErrorNote>{error}</ErrorNote>}
         <p className="text-[12.5px] text-[#334155] leading-relaxed">{copy.body}</p>
         {needsName && (
           <Field id="ka-confirm" label={`Ketik "${app.name}" untuk konfirmasi`}>
@@ -302,64 +489,16 @@ export function KeyActionModal({ kind, app, onClose, onConfirm }: { kind: KeyAct
           <button type="button" onClick={onClose} className={softBtn}>
             Batal
           </button>
-          <button type="submit" className={kind === "delete" ? dangerBtn : primaryBtn} disabled={!ok}>
-            {copy.confirm}
-          </button>
-        </FormActions>
-      </form>
-    </Modal>
-  );
-}
-
-export function CreateAppModal({
-  merchants,
-  onClose,
-  onCreate,
-}: {
-  merchants: Merchant[];
-  onClose: () => void;
-  onCreate: (name: string, merchantId: string, mode: Mode) => void;
-}) {
-  const [name, setName] = useState("");
-  const [merchantId, setMerchantId] = useState(merchants[0]?.id ?? "");
-  const [mode, setMode] = useState<Mode>("test");
-  return (
-    <Modal onClose={onClose} title={<ModalHeading title="Buat API Key" subtitle="Satu aplikasi menagih lewat satu merchant." />}>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (name.trim() && merchantId) onCreate(name.trim(), merchantId, mode);
-        }}
-        className="space-y-3.5"
-      >
-        <Field id="ca-name" label="Nama aplikasi">
-          <input id="ca-name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="cth. Booking Lapangan" className={inputClass} />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field id="ca-merchant" label="Merchant">
-            <select id="ca-merchant" value={merchantId} onChange={(e) => setMerchantId(e.target.value)} className={`${inputClass} font-semibold`}>
-              {merchants.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field id="ca-mode" label="Mode">
-            <select id="ca-mode" value={mode} onChange={(e) => setMode(e.target.value as Mode)} className={`${inputClass} font-semibold`}>
-              <option value="test">Test</option>
-              <option value="live">Live</option>
-            </select>
-          </Field>
-        </div>
-        <p className="text-[11.5px] text-[#64748B]">Mulai dengan mode test, lalu buat key live setelah alur bayarnya berjalan.</p>
-        <FormActions>
-          <button type="button" onClick={onClose} className={softBtn}>
-            Batal
-          </button>
-          <button type="submit" className={primaryBtn} disabled={!name.trim() || !merchantId}>
-            Buat Key
-          </button>
+          {kind === "delete" ? (
+            <button type="submit" className={dangerBtn} disabled={!ok || busy}>
+              {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {copy.confirm}
+            </button>
+          ) : (
+            <SubmitBtn busy={busy} disabled={!ok}>
+              {copy.confirm}
+            </SubmitBtn>
+          )}
         </FormActions>
       </form>
     </Modal>

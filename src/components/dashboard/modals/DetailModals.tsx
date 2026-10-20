@@ -55,12 +55,15 @@ export function MerchantDetailModal({
   appNames,
   onClose,
   onRelogin,
+  onSetQris,
 }: {
   merchant: Merchant;
   volume: number;
   appNames: string[];
   onClose: () => void;
   onRelogin: () => void;
+  /** Tidak diisi bila peran pengguna tidak boleh mengelola merchant. */
+  onSetQris?: () => void;
 }) {
   const strong = "font-semibold text-[#0F172A]";
   return (
@@ -114,6 +117,11 @@ export function MerchantDetailModal({
         {merchant.status !== "connected" && (
           <button onClick={onRelogin} className={softBlueBtn}>
             Login Ulang (OTP)
+          </button>
+        )}
+        {onSetQris && (
+          <button onClick={onSetQris} className={softBlueBtn}>
+            {merchant.qrisSet ? "Ganti QRIS statis" : "Atur QRIS statis"}
           </button>
         )}
         <button onClick={onClose} className={primaryBtn}>
@@ -229,7 +237,21 @@ export function RevealKeyModal({
         <KeyLabel title="Client key (browser)" hint="Untuk popup checkout. Aman ditaruh di halaman web; selalu bisa dilihat lagi di tab API Key." />
         <CodeBlock code={clientKey} />
       </div>
-      <p className="mt-3 text-[11.5px] text-[#92400E] bg-[#FEF3C7] rounded-[12px] px-3 py-2">Mode demo: key ini hanya contoh dan tidak berlaku di gateway.</p>
+      <div className="mt-5 flex justify-end">
+        <button onClick={onClose} className={primaryBtn}>
+          Sudah saya simpan
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Secret webhook baru: dipakai server untuk memverifikasi header X-CravePay-Signature. */
+export function WebhookSecretModal({ appName, secret, onClose }: { appName: string; secret: string; onClose: () => void }) {
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title={<>Secret webhook {appName}</>} subtitle="Salin sekarang. Secret ini tidak akan ditampilkan lagi." />}>
+      <KeyLabel title="Webhook secret" hint="Simpan di env server, lalu verifikasi HMAC header X-CravePay-Signature di setiap webhook." />
+      <CodeBlock code={secret} />
       <div className="mt-5 flex justify-end">
         <button onClick={onClose} className={primaryBtn}>
           Sudah saya simpan

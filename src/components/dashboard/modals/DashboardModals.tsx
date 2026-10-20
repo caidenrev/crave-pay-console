@@ -1,14 +1,11 @@
 import type { DashboardState } from "../useDashboard";
-import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, SettingsModal } from "./DetailModals";
+import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal, WebhookSecretModal } from "./DetailModals";
+import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, StaticQrisModal } from "./FormModals";
 
-/**
- * Modal dashboard yang tampil sesuai state di useDashboard.
- * Form kelola (FormModals: hubungkan merchant, buat/ganti key, tagihan uji)
- * belum dipasang di sini karena backend-nya menyusul (tahap D4/D5); aksinya
- * membuka ComingSoonModal.
- */
+/** Modal dashboard yang tampil sesuai state di useDashboard. Form kelola memanggil gateway. */
 export function DashboardModals({ d }: { d: DashboardState }) {
-  const { selectedMerchant, selectedInvoice } = d;
+  const { selectedMerchant, selectedInvoice, revealedKey, editingApp, pendingKeyAction, staticQrisFor, webhookSecret } = d;
+  const connectedMerchants = d.merchants.filter((m) => m.status === "connected");
   return (
     <>
       {selectedMerchant && (
@@ -21,8 +18,11 @@ export function DashboardModals({ d }: { d: DashboardState }) {
             d.setSelectedMerchant(null);
             d.openConnect();
           }}
+          onSetQris={d.canManageMerchants ? () => d.setStaticQrisFor(selectedMerchant) : undefined}
         />
       )}
+
+      {staticQrisFor && <StaticQrisModal merchant={staticQrisFor} onClose={() => d.setStaticQrisFor(null)} onSave={(q) => d.saveStaticQris(staticQrisFor, q)} />}
 
       {selectedInvoice && (
         <InvoiceDetailModal
@@ -33,6 +33,39 @@ export function DashboardModals({ d }: { d: DashboardState }) {
           onSimulatePay={() => d.simulatePay(selectedInvoice)}
         />
       )}
+
+      {d.isConnectOpen && <ConnectMerchantModal api={d.api} onClose={() => d.setIsConnectOpen(false)} onConnected={d.merchantConnected} />}
+
+      {d.isCreateAppOpen && <CreateAppModal merchants={connectedMerchants} onClose={() => d.setIsCreateAppOpen(false)} onCreate={d.createApp} />}
+
+      {revealedKey && (
+        <RevealKeyModal
+          appName={revealedKey.app.name}
+          apiKey={revealedKey.key}
+          clientKey={revealedKey.app.clientKey}
+          rolled={revealedKey.rolled}
+          onClose={() => d.setRevealedKey(null)}
+        />
+      )}
+
+      {editingApp && (
+        <EditAppModal
+          app={editingApp}
+          merchantName={d.merchantName(editingApp.merchantId)}
+          onClose={() => d.setEditingApp(null)}
+          onSave={(patch) => d.updateApp(editingApp, patch)}
+          onTestWebhook={async () => {
+            const r = await d.api.testWebhook(editingApp.id);
+            return r.success ? `Ping terkirim, server membalas HTTP ${r.status_code}` : `Ping gagal: ${r.error ?? `HTTP ${r.status_code}`}`;
+          }}
+        />
+      )}
+
+      {pendingKeyAction && (
+        <KeyActionModal kind={pendingKeyAction.kind} app={pendingKeyAction.app} onClose={() => d.setPendingKeyAction(null)} onConfirm={d.confirmKeyAction} />
+      )}
+
+      {webhookSecret && <WebhookSecretModal appName={webhookSecret.app} secret={webhookSecret.secret} onClose={() => d.setWebhookSecret(null)} />}
 
       {d.isSettingsOpen && <SettingsModal org={d.org} user={d.user} onClose={() => d.setIsSettingsOpen(false)} />}
 

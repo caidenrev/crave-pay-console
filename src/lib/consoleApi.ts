@@ -31,31 +31,90 @@ export type ConsoleLoad =
   | { status: "no_org"; user: ConsoleUser }
   | { status: "error"; message: string };
 
-class ConsoleError extends Error {
+/** Error dari gateway; `body` berisi seluruh respons (mis. challenge_id untuk coba lagi). */
+export class ConsoleError extends Error {
   constructor(
     public status: number,
     message: string,
+    public body: Record<string, unknown> = {},
   ) {
     super(message);
   }
 }
 
-async function call<T>(path: string, orgId?: string): Promise<T> {
+async function request<T>(method: string, path: string, orgId?: string, payload?: unknown): Promise<T> {
   const { data } = (await supabase?.auth.getSession()) ?? { data: { session: null } };
   const token = data.session?.access_token;
   if (!token) throw new ConsoleError(401, "Sesi login berakhir. Masuk lagi.");
   const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
   if (orgId) headers["X-Org-Id"] = orgId;
+  if (payload !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {
-    res = await fetch(`${GATEWAY_URL}/api/v2/console/${path}`, { headers, cache: "no-store" });
+    res = await fetch(`${GATEWAY_URL}/api/v2/console/${path}`, {
+      method,
+      headers,
+      cache: "no-store",
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+    });
   } catch {
     throw new ConsoleError(0, "Tidak bisa terhubung ke gateway. Periksa koneksi internetmu.");
   }
   const body = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw new ConsoleError(res.status, body.error ?? `Gateway membalas HTTP ${res.status}`);
+  if (!res.ok) throw new ConsoleError(res.status, body.error ?? `Gateway membalas HTTP ${res.status}`, body as Record<string, unknown>);
   return body;
 }
+
+const call = <T,>(path: string, orgId?: string) => request<T>("GET", path, orgId);
+
+/* ------------------------------------------------------------------ kelola */
+
+/** Saluran OTP Shopee: 1 = SMS, 3 = WhatsApp. */
+export const OTP_CHANNEL = { SMS: 1, WhatsApp: 3 } as const;
+
+export interface OtpRequested {
+  challenge_id: string;
+  phone: string;
+  channel: number;
+  expires_in: number;
+}
+
+export type OtpResult =
+  | { status: "CONNECTED"; merchant: RawMerchant }
+  | { status: "MERCHANT_SELECTION_NEEDED"; verification_id: string; merchants: { id: string; name: string; active: boolean }[] };
+
+export interface NewAppKeys {
+  app: { id: string; name: string; merchant_id: string; client_key: string };
+  api_key: string;
+  client_key: string;
+}
+
+/** Panggilan tulis untuk satu org. Semua melempar ConsoleError bila gagal. */
+export function consoleActions(orgId: string) {
+  return {
+    otpRequest: (phone: string, password: string, channel: number) =>
+      request<OtpRequested>("POST", "merchants/otp/request", orgId, { phone, password, channel }),
+    otpVerify: (challengeId: string, otp: string, staticQris: string) =>
+      request<OtpResult>("POST", "merchants/otp/verify", orgId, { challenge_id: challengeId, otp, static_qris: staticQris }),
+    otpComplete: (verificationId: string, merchantId: string, staticQris: string) =>
+      request<OtpResult>("POST", "merchants/otp/complete", orgId, { verification_id: verificationId, merchant_id: merchantId, static_qris: staticQris }),
+    setStaticQris: (merchantId: string, staticQris: string) =>
+      request<{ success: boolean }>("PUT", `merchants/${encodeURIComponent(merchantId)}/static-qris`, orgId, { static_qris: staticQris }),
+    createApp: (name: string, merchantId: string) => request<NewAppKeys>("POST", "apps", orgId, { name, merchant_id: merchantId }),
+    renameApp: (appId: string, name: string) => request<{ name: string }>("PATCH", `apps/${encodeURIComponent(appId)}`, orgId, { name }),
+    deleteApp: (appId: string) => request<{ success: boolean }>("DELETE", `apps/${encodeURIComponent(appId)}`, orgId),
+    rollSecret: (appId: string) => request<{ api_key: string }>("POST", `apps/${encodeURIComponent(appId)}/secret-key`, orgId),
+    rollClient: (appId: string) => request<{ client_key: string }>("POST", `apps/${encodeURIComponent(appId)}/client-key`, orgId),
+    setWebhook: (appId: string, url: string) =>
+      request<{ webhook_url: string; webhook_secret: string }>("PUT", `apps/${encodeURIComponent(appId)}/webhook`, orgId, { url }),
+    testWebhook: (appId: string) =>
+      request<{ success: boolean; status_code: number; error?: string }>("POST", `apps/${encodeURIComponent(appId)}/webhook/test`, orgId),
+  };
+}
+
+export type ConsoleActions = ReturnType<typeof consoleActions>;
+
+export const errorText = (err: unknown) => (err instanceof Error ? err.message : "Terjadi kesalahan. Coba lagi.");
 
 const AVATARS: AvatarType[] = ["sophie", "sam", "alex", "maya"];
 
