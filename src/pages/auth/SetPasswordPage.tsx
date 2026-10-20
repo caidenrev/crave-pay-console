@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AuthLayout, FullPageSpinner, Notice, PasswordField, SubmitButton } from "../../auth/AuthLayout";
+import { AuthLayout, CenterLink, FullPageSpinner, Notice, PasswordField, SubmitButton } from "../../auth/AuthLayout";
 import { useAuth } from "../../auth/AuthProvider";
 import { authErrorText, initialAuthType, supabase } from "../../lib/supabase";
 
@@ -26,10 +26,11 @@ export default function SetPasswordPage() {
       <AuthLayout title="Tautan tidak berlaku" subtitle="Tautan sudah dipakai, kedaluwarsa, atau dibuka di browser lain.">
         <Link
           to="/lupa-password"
-          className="block w-full text-center py-3 rounded-[12px] bg-[#2D3FE7] hover:bg-[#1E2FD6] text-white text-[13.5px] font-bold transition-colors"
+          className="w-full h-14 rounded-2xl text-[15px] font-semibold bg-gradient-to-r from-[#16325B] to-[#2F4E8C] hover:from-[#0F2547] hover:to-[#16325B] text-white shadow-xl shadow-[#16325B]/25 transition-all inline-flex items-center justify-center"
         >
           Minta tautan baru
         </Link>
+        <CenterLink to="/masuk">Kembali ke halaman masuk</CenterLink>
       </AuthLayout>
     );
   }

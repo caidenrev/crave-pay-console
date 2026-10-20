@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { AuthLayout, Notice, PasswordField, SubmitButton, TextField } from "../../auth/AuthLayout";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { AuthLayout, CenterLink, Notice, PasswordField, SubmitButton, TextField } from "../../auth/AuthLayout";
 import { useAuth } from "../../auth/AuthProvider";
 import { authErrorText, supabase } from "../../lib/supabase";
 
@@ -32,13 +32,14 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Masuk ke Crave Pay"
-      subtitle="Kelola merchant, API key, dan transaksi QRIS-mu."
+      title="Selamat datang kembali"
+      subtitle="Masuk untuk mengelola merchant dan transaksi QRIS-mu."
       footer={
         <>
-          Belum punya akun? Akun dibuat lewat undangan.
-          <br />
-          Hubungi <a href="mailto:support@craveservices.my.id" className="font-semibold text-[#16325B] hover:underline">support@craveservices.my.id</a>
+          Akun Crave Pay dibuat lewat undangan. Butuh akses? Hubungi{" "}
+          <a href="mailto:support@craveservices.my.id" className="font-semibold text-[#16325B] hover:underline">
+            support@craveservices.my.id
+          </a>
         </>
       }
     >
@@ -47,22 +48,10 @@ export default function LoginPage() {
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <Notice tone="error">{error}</Notice>}
-          <TextField id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="nama@perusahaan.id" autoFocus />
-          <PasswordField
-            id="password"
-            label={
-              <span className="flex items-center justify-between">
-                Password
-                <Link to="/lupa-password" className="font-semibold text-[#2D3FE7] hover:underline">
-                  Lupa password?
-                </Link>
-              </span>
-            }
-            value={password}
-            onChange={setPassword}
-            autoComplete="current-password"
-          />
+          <TextField id="email" label="Alamat email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="nama@perusahaan.id" autoFocus />
+          <PasswordField id="password" label="Password" value={password} onChange={setPassword} autoComplete="current-password" />
           <SubmitButton loading={loading}>Masuk</SubmitButton>
+          <CenterLink to="/lupa-password">Lupa password?</CenterLink>
         </form>
       )}
     </AuthLayout>
