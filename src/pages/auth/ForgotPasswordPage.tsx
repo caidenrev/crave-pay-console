@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { AuthLayout, Notice, SubmitButton, TextField } from "../../auth/AuthLayout";
+import { AuthLayout, CenterLink, Notice, SubmitButton, TextField } from "../../auth/AuthLayout";
 import { authErrorText, supabase } from "../../lib/supabase";
 
 export default function ForgotPasswordPage() {
@@ -24,24 +23,20 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <AuthLayout
-      title="Lupa password"
-      subtitle="Masukkan email akunmu. Kami kirim tautan untuk membuat password baru."
-      footer={
-        <Link to="/masuk" className="font-semibold text-[#16325B] hover:underline">
-          Kembali ke halaman masuk
-        </Link>
-      }
-    >
+    <AuthLayout title="Lupa password" subtitle="Kami kirim tautan untuk membuat password baru ke emailmu.">
       {sent ? (
-        <Notice tone="success">
-          Kalau <b>{email.trim()}</b> terdaftar, tautan untuk membuat password baru sudah dikirim. Periksa juga folder spam.
-        </Notice>
+        <div className="space-y-4">
+          <Notice tone="success">
+            Kalau <b>{email.trim()}</b> terdaftar, tautan untuk membuat password baru sudah dikirim. Periksa juga folder spam.
+          </Notice>
+          <CenterLink to="/masuk">Kembali ke halaman masuk</CenterLink>
+        </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {error && <Notice tone="error">{error}</Notice>}
-          <TextField id="email" label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="nama@perusahaan.id" autoFocus />
+          <TextField id="email" label="Alamat email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="nama@perusahaan.id" autoFocus />
           <SubmitButton loading={loading}>Kirim tautan</SubmitButton>
+          <CenterLink to="/masuk">Kembali ke halaman masuk</CenterLink>
         </form>
       )}
     </AuthLayout>
