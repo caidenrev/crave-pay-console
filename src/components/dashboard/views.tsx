@@ -128,10 +128,10 @@ export function ApiKeysView({ d }: ViewProps) {
           apps={d.apps}
           merchantName={d.merchantName}
           actions={{
-            onEdit: (app) => d.soon(`Edit aplikasi ${app.name}`),
-            onRollSecret: (app) => d.soon(`Ganti secret key ${app.name}`),
-            onRollClient: (app) => d.soon(`Ganti client key ${app.name}`),
-            onDelete: (app) => d.soon(`Hapus aplikasi ${app.name}`),
+            onEdit: (app) => d.appAction(() => d.setEditingApp(app), "Edit aplikasi"),
+            onRollSecret: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "rollSecret", app }), "Ganti secret key"),
+            onRollClient: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "rollClient", app }), "Ganti client key"),
+            onDelete: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "delete", app }), "Hapus aplikasi"),
           }}
         />
         <p className="mt-4 text-[11.5px] text-[#64748B] flex items-start gap-2">

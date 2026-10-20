@@ -4,8 +4,6 @@ import {
   NOW,
   countPaid,
   merchantBars,
-  newDemoClientKey,
-  newDemoKey,
   rupiahShort,
   statusShare,
   sumPaid,
@@ -13,7 +11,6 @@ import {
   type AppItem,
   type Invoice,
   type Merchant,
-  type Mode,
 } from "../../lib/data";
 import {
   FILTER_STATUS,
@@ -25,7 +22,7 @@ import {
   type MerchantFilter,
   type NavTab,
 } from "./constants";
-import type { ConsoleData } from "../../lib/consoleApi";
+import { consoleActions, loadConsole, type ConsoleData } from "../../lib/consoleApi";
 
 /** Semua state, angka turunan, dan aksi dashboard, berangkat dari data asli gateway. */
 export function useDashboard(initial: ConsoleData) {
@@ -225,79 +222,91 @@ export function useDashboard(initial: ConsoleData) {
     setSelectedInvoice(updated);
   };
 
-  const connectMerchant = (m: Merchant) => {
-    setMerchants((list) => {
-      const exists = list.find((x) => x.phone === m.phone);
-      return exists ? list.map((x) => (x.phone === m.phone ? { ...x, status: "connected" } : x)) : [m, ...list];
-    });
+  /* ------------------------- kelola lewat gateway (console API) ------------------------- */
+  const api = useMemo(() => consoleActions(org.id), [org.id]);
+  const canManageMerchants = org.role === "owner" || org.role === "admin";
+  const canManageApps = canManageMerchants || org.role === "developer";
+  const [staticQrisFor, setStaticQrisFor] = useState<Merchant | null>(null);
+  const [webhookSecret, setWebhookSecret] = useState<{ app: string; secret: string } | null>(null);
+
+  /** Muat ulang data dari gateway setelah ada perubahan (tab & filter tetap). */
+  const refresh = async () => {
+    const r = await loadConsole();
+    if (r.status !== "ok") return;
+    setMerchants(r.data.merchants);
+    setApps(r.data.apps);
+    setInvoices(r.data.invoices);
+  };
+
+  const deny = (what: string) => soon(`${what} — perlu peran ${what.startsWith("Hubungkan") ? "Owner atau Admin" : "Owner, Admin, atau Developer"}`);
+
+  const merchantConnected = async (name: string) => {
     setIsConnectOpen(false);
+    await refresh();
     setActiveNav("Merchant");
-    flash(setMerchantReply, `${m.name} terhubung ke gateway`);
+    flash(setMerchantReply, `${name} terhubung ke gateway`);
   };
 
-  const createTestInvoice = (appId: string, amount: number) => {
-    const app = apps.find((a) => a.id === appId)!;
-    const inv: Invoice = {
-      id: `inv_test_${Date.now().toString(36)}`,
-      orderId: `TEST-${Date.now().toString().slice(-6)}`,
-      appId,
-      merchantId: app.merchantId,
-      amount,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      paidAt: null,
-      transactionId: null,
-      mode: "test",
-    };
-    setInvoices((list) => [inv, ...list]);
-    setIsTestInvoiceOpen(false);
-    setSelectedInvoice(inv);
-  };
-
-  const createApp = (name: string, merchantId: string, mode: Mode) => {
-    const key = newDemoKey(mode);
+  const createApp = async (name: string, merchantId: string) => {
+    const res = await api.createApp(name, merchantId);
     const app: AppItem = {
-      id: `app_${Date.now().toString(36)}`,
-      name,
-      merchantId,
-      mode,
-      keyPreview: `${key.slice(0, 13)}…${key.slice(-4)}`,
-      clientKey: newDemoClientKey(mode),
+      id: res.app.id,
+      name: res.app.name,
+      merchantId: res.app.merchant_id,
+      mode: "live",
+      keyPreview: "",
+      clientKey: res.client_key,
       createdAt: new Date().toISOString(),
       lastUsedAt: null,
       webhookUrl: null,
     };
-    setApps((list) => [app, ...list]);
     setIsCreateAppOpen(false);
-    setRevealedKey({ app, key });
+    setRevealedKey({ app, key: res.api_key });
     setActiveNav("API Key");
+    await refresh();
   };
 
-  const updateApp = (id: string, patch: Partial<Pick<AppItem, "name" | "webhookUrl">>) => {
-    setApps((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+  /** Simpan perubahan nama & URL webhook; secret webhook baru ditampilkan sekali. */
+  const updateApp = async (app: AppItem, patch: { name: string; webhookUrl: string | null }) => {
+    if (patch.name !== app.name) await api.renameApp(app.id, patch.name);
+    if ((patch.webhookUrl ?? "") !== (app.webhookUrl ?? "")) {
+      const res = await api.setWebhook(app.id, patch.webhookUrl ?? "");
+      if (res.webhook_url) setWebhookSecret({ app: patch.name, secret: res.webhook_secret });
+    }
     setEditingApp(null);
+    await refresh();
   };
 
   /** Jalankan aksi key yang sudah dikonfirmasi: ganti secret, ganti client, atau hapus aplikasi. */
-  const confirmKeyAction = () => {
+  const confirmKeyAction = async () => {
     if (!pendingKeyAction) return;
     const { kind, app } = pendingKeyAction;
     if (kind === "rollSecret") {
-      const key = newDemoKey(app.mode);
-      const updated = { ...app, keyPreview: `${key.slice(0, 13)}…${key.slice(-4)}` };
-      setApps((list) => list.map((a) => (a.id === app.id ? updated : a)));
-      setRevealedKey({ app: updated, key, rolled: true });
+      const res = await api.rollSecret(app.id);
+      setRevealedKey({ app, key: res.api_key, rolled: true });
     } else if (kind === "rollClient") {
-      const clientKey = newDemoClientKey(app.mode);
-      setApps((list) => list.map((a) => (a.id === app.id ? { ...a, clientKey } : a)));
+      await api.rollClient(app.id);
     } else {
-      setApps((list) => list.filter((a) => a.id !== app.id));
+      await api.deleteApp(app.id);
     }
     setPendingKeyAction(null);
+    await refresh();
   };
 
-  const openConnect = () => soon("Hubungkan merchant lewat OTP");
-  const openCreateApp = () => soon("Buat API key dari console");
+  const saveStaticQris = async (merchant: Merchant, qris: string) => {
+    await api.setStaticQris(merchant.id, qris);
+    setStaticQrisFor(null);
+    setSelectedMerchant(null);
+    await refresh();
+  };
+
+  const openConnect = () => (canManageMerchants ? setIsConnectOpen(true) : deny("Hubungkan merchant"));
+  const openCreateApp = () => {
+    if (!canManageApps) return deny("Buat API key");
+    if (!merchants.some((m) => m.status === "connected")) return soon("Hubungkan merchant ShopeePay dulu sebelum membuat API key");
+    setIsCreateAppOpen(true);
+  };
+  const appAction = (fn: () => void, what: string) => (canManageApps ? fn() : deny(what));
   const openTestInvoice = () => soon("Buat tagihan uji");
   const togglePlusAction = () => {
     if (activeNav === "Merchant") openConnect();
@@ -403,13 +412,22 @@ export function useDashboard(initial: ConsoleData) {
     checkAllConnections,
     showTopMerchant,
     simulatePay,
-    connectMerchant,
-    createTestInvoice,
+    merchantConnected,
     createApp,
     togglePlusAction,
     openConnect,
     openCreateApp,
     openTestInvoice,
+    appAction,
+    canManageApps,
+    canManageMerchants,
+    api,
+    refresh,
+    staticQrisFor,
+    setStaticQrisFor,
+    saveStaticQris,
+    webhookSecret,
+    setWebhookSecret,
     comingSoon,
     setComingSoon,
     soon,
