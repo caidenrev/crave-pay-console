@@ -19,6 +19,7 @@ import {
   TX_PAGE_SIZE,
   type InvoiceFilter,
   type KeyAction,
+  type MerchantAction,
   type MerchantFilter,
   type NavTab,
 } from "./constants";
@@ -121,15 +122,18 @@ export function useDashboard(initial: ConsoleData) {
   const page = Math.min(txPage, pageCount - 1);
   const pageInvoices = filteredInvoices.slice(page * TX_PAGE_SIZE, page * TX_PAGE_SIZE + TX_PAGE_SIZE);
 
-  const merchantCounts: Record<MerchantFilter, number> = {
-    Semua: merchants.length,
-    Live: merchants.filter((m) => m.segment === "Live").length,
-    Test: merchants.filter((m) => m.segment === "Test").length,
-    "Perlu Login": needsLogin.length,
+  const merchantMatches: Record<MerchantFilter, (m: Merchant) => boolean> = {
+    Semua: () => true,
+    Terhubung: (m) => m.status === "connected",
+    "Perlu Login": (m) => m.status !== "connected",
+    "Tanpa QRIS": (m) => !m.qrisSet,
   };
-  const merchantTabs = MERCHANT_FILTERS.map((l) => ({ label: l, count: merchantCounts[l] }));
+  const merchantTabs = MERCHANT_FILTERS.map((l) => ({ label: l, count: merchants.filter(merchantMatches[l]).length }));
+  /** Merchant yang benar-benar bisa menerima tagihan: sesi Shopee aktif dan QRIS statis sudah diatur. */
+  const readyMerchants = merchants.filter((m) => m.status === "connected" && m.qrisSet);
+  const appsOf = (merchantId: string) => apps.filter((a) => a.merchantId === merchantId);
   const filteredMerchants = merchants.filter((m) => {
-    const seg = merchantFilter === "Semua" || (merchantFilter === "Perlu Login" ? m.status === "needs_login" : m.segment === merchantFilter);
+    const seg = merchantMatches[merchantFilter](m);
     const q = merchantSearch.trim().toLowerCase();
     return seg && (!q || m.name.toLowerCase().includes(q) || m.handle.toLowerCase().includes(q) || m.storeId.includes(q));
   });
@@ -293,6 +297,23 @@ export function useDashboard(initial: ConsoleData) {
     await refresh();
   };
 
+  const [pendingMerchantAction, setPendingMerchantAction] = useState<{ kind: MerchantAction; merchant: Merchant } | null>(null);
+
+  /** Jalankan aksi merchant yang sudah dikonfirmasi: logout dari Shopee atau hapus dari organisasi. */
+  const confirmMerchantAction = async () => {
+    if (!pendingMerchantAction) return;
+    const { kind, merchant } = pendingMerchantAction;
+    if (kind === "disconnect") await api.disconnectMerchant(merchant.id);
+    else await api.releaseMerchant(merchant.id);
+    setPendingMerchantAction(null);
+    setSelectedMerchant(null);
+    await refresh();
+    flash(setMerchantReply, kind === "disconnect" ? `${merchant.name} sudah logout dari Shopee` : `${merchant.name} dihapus dari organisasi`);
+  };
+  const merchantAction = (kind: MerchantAction, merchant: Merchant) =>
+    canManageMerchants ? setPendingMerchantAction({ kind, merchant }) : deny("Hubungkan / kelola merchant");
+  const openStaticQris = (merchant: Merchant) => (canManageMerchants ? setStaticQrisFor(merchant) : deny("Hubungkan / kelola merchant"));
+
   const saveStaticQris = async (merchant: Merchant, qris: string) => {
     await api.setStaticQris(merchant.id, qris);
     setStaticQrisFor(null);
@@ -426,6 +447,13 @@ export function useDashboard(initial: ConsoleData) {
     staticQrisFor,
     setStaticQrisFor,
     saveStaticQris,
+    openStaticQris,
+    pendingMerchantAction,
+    setPendingMerchantAction,
+    confirmMerchantAction,
+    merchantAction,
+    readyMerchants,
+    appsOf,
     webhookSecret,
     setWebhookSecret,
     comingSoon,

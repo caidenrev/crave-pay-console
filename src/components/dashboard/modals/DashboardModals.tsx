@@ -1,6 +1,6 @@
 import type { DashboardState } from "../useDashboard";
 import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal, WebhookSecretModal } from "./DetailModals";
-import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, StaticQrisModal } from "./FormModals";
+import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, MerchantActionModal, StaticQrisModal } from "./FormModals";
 
 /** Modal dashboard yang tampil sesuai state di useDashboard. Form kelola memanggil gateway. */
 export function DashboardModals({ d }: { d: DashboardState }) {
@@ -22,7 +22,17 @@ export function DashboardModals({ d }: { d: DashboardState }) {
         />
       )}
 
-      {staticQrisFor && <StaticQrisModal merchant={staticQrisFor} onClose={() => d.setStaticQrisFor(null)} onSave={(q) => d.saveStaticQris(staticQrisFor, q)} />}
+      {d.pendingMerchantAction && (
+        <MerchantActionModal
+          kind={d.pendingMerchantAction.kind}
+          merchant={d.pendingMerchantAction.merchant}
+          appCount={d.appsOf(d.pendingMerchantAction.merchant.id).length}
+          onClose={() => d.setPendingMerchantAction(null)}
+          onConfirm={d.confirmMerchantAction}
+        />
+      )}
+
+      {staticQrisFor &&<StaticQrisModal merchant={staticQrisFor} onClose={() => d.setStaticQrisFor(null)} onSave={(q) => d.saveStaticQris(staticQrisFor, q)} />}
 
       {selectedInvoice && (
         <InvoiceDetailModal
