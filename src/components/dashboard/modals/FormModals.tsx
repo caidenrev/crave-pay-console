@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions } from "../../../lib/consoleApi";
+import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions, type Member, type MemberRole } from "../../../lib/consoleApi";
 import type { AppItem, Merchant } from "../../../lib/data";
-import type { KeyAction, MerchantAction } from "../constants";
+import { ROLE_INFO, type KeyAction, type MemberAction, type MerchantAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
 
@@ -638,6 +638,121 @@ export function MerchantActionModal({
               {copy.confirm}
             </button>
           )}
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- anggota tim */
+
+export function InviteMemberModal({
+  roles,
+  onClose,
+  onInvite,
+}: {
+  roles: MemberRole[];
+  onClose: () => void;
+  onInvite: (email: string, role: MemberRole) => Promise<void>;
+}) {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<MemberRole>(roles.includes("developer") ? "developer" : roles[0]!);
+  const { busy, error, run } = useAction();
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Undang anggota tim" subtitle="Link undangan sekali pakai dikirim ke email ini." />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) void run(() => onInvite(email.trim().toLowerCase(), role));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="im-email" label="Email">
+          <input
+            id="im-email"
+            type="email"
+            required
+            autoFocus
+            autoComplete="off"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@perusahaan.id"
+            className={inputClass}
+          />
+        </Field>
+        <div role="radiogroup" aria-label="Peran" className="space-y-2">
+          <span className={labelClass}>Peran</span>
+          {roles.map((r) => (
+            <label
+              key={r}
+              className={`flex items-start gap-2.5 rounded-[12px] border px-3.5 py-2.5 cursor-pointer ${
+                role === r ? "border-[#2D3FE7] bg-[#EEF1FF]" : "border-[#E2E8F0] hover:bg-[#F8FAFC]"
+              }`}
+            >
+              <input type="radio" name="role" className="mt-1" checked={role === r} onChange={() => setRole(r)} />
+              <span>
+                <span className="block text-[12.5px] font-bold text-[#0F172A]">{ROLE_INFO[r].label}</span>
+                <span className="block text-[11.5px] text-[#64748B]">{ROLE_INFO[r].hint}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!valid}>
+            Kirim undangan
+          </SubmitBtn>
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+/** Konfirmasi keluarkan anggota / keluar dari organisasi. */
+export function MemberActionModal({
+  kind,
+  member,
+  orgName,
+  onClose,
+  onConfirm,
+}: {
+  kind: MemberAction;
+  member: Member;
+  orgName: string;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const { busy, error, run } = useAction();
+  const leave = kind === "leave";
+  const dangerBtn =
+    "px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2";
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title={leave ? `Keluar dari ${orgName}?` : "Keluarkan anggota?"} subtitle={member.email} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run(onConfirm);
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <p className="text-[12.5px] text-[#334155] leading-relaxed">
+          {leave
+            ? "Kamu langsung kehilangan akses ke merchant, API key, dan transaksi organisasi ini. Untuk kembali, minta owner atau admin mengundangmu lagi."
+            : "Anggota ini langsung kehilangan akses ke console organisasi. API key yang sudah dibuat tetap berjalan."}
+        </p>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <button type="submit" className={dangerBtn} disabled={busy}>
+            {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+            {leave ? "Keluar" : "Keluarkan"}
+          </button>
         </FormActions>
       </form>
     </Modal>

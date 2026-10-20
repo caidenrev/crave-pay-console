@@ -41,13 +41,17 @@ export function TopBar({ d }: { d: DashboardState }) {
           <path d="M0 0 H25 C11 0 0 11 0 25 V0 Z" fill="currentColor" />
         </svg>
 
-        <button className="flex items-center cursor-pointer" title={d.merchantLayout ? `${d.merchants.length} merchant terhubung` : `${d.apps.length} aplikasi · pengaturan organisasi`} onClick={() => d.setIsSettingsOpen(true)}>
+        <button
+          className="flex items-center cursor-pointer"
+          title={d.team.members ? `${d.team.members.length} anggota tim · kelola tim` : "Kelola tim"}
+          onClick={() => d.setActiveNav("Tim")}
+        >
           <TeamAvatar1 />
           <TeamAvatar2 />
           <TeamAvatar3 />
           <TeamAvatar4 />
           <div className="w-8 h-8 rounded-full bg-[#22C55E] border-2 border-white -ml-2.5 flex items-center justify-center text-[11.5px] font-extrabold text-[#0F172A]">
-            {d.merchantLayout ? `${d.merchants.length}` : `${d.apps.length}`}
+            {d.team.members ? d.team.members.length : "·"}
           </div>
         </button>
 

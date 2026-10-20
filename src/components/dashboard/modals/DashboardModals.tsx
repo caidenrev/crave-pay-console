@@ -1,6 +1,15 @@
 import type { DashboardState } from "../useDashboard";
 import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal, WebhookSecretModal } from "./DetailModals";
-import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, MerchantActionModal, StaticQrisModal } from "./FormModals";
+import {
+  ConnectMerchantModal,
+  CreateAppModal,
+  EditAppModal,
+  InviteMemberModal,
+  KeyActionModal,
+  MemberActionModal,
+  MerchantActionModal,
+  StaticQrisModal,
+} from "./FormModals";
 
 /** Modal dashboard yang tampil sesuai state di useDashboard. Form kelola memanggil gateway. */
 export function DashboardModals({ d }: { d: DashboardState }) {
@@ -77,7 +86,21 @@ export function DashboardModals({ d }: { d: DashboardState }) {
 
       {webhookSecret && <WebhookSecretModal appName={webhookSecret.app} secret={webhookSecret.secret} onClose={() => d.setWebhookSecret(null)} />}
 
-      {d.isSettingsOpen && <SettingsModal org={d.org} user={d.user} onClose={() => d.setIsSettingsOpen(false)} />}
+      {d.team.isInviteOpen && (
+        <InviteMemberModal roles={d.team.assignableRoles} onClose={() => d.team.setIsInviteOpen(false)} onInvite={d.team.invite} />
+      )}
+
+      {d.team.pendingMember && (
+        <MemberActionModal
+          kind={d.team.pendingMember.kind}
+          member={d.team.pendingMember.member}
+          orgName={d.org.name}
+          onClose={() => d.team.setPendingMember(null)}
+          onConfirm={d.team.confirmMemberAction}
+        />
+      )}
+
+      {d.isSettingsOpen &&<SettingsModal org={d.org} user={d.user} onClose={() => d.setIsSettingsOpen(false)} />}
 
       {d.comingSoon && <ComingSoonModal feature={d.comingSoon} onClose={() => d.setComingSoon(null)} />}
     </>
