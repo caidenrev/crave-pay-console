@@ -67,7 +67,9 @@ const qrisLooksValid = (q: string) => !q.trim() || q.trim().startsWith("000201")
 type ConnectStep =
   | { kind: "form" }
   | { kind: "otp"; challengeId: string; phone: string; attemptsLeft?: number }
-  | { kind: "select"; verificationId: string; merchants: { id: string; name: string; active: boolean }[] };
+  | { kind: "select"; verificationId: string; merchants: { id: string; name: string; active: boolean }[] }
+  /** verificationId kosong = kesempatan habis, harus mulai ulang. */
+  | { kind: "finishing"; verificationId: string; merchantId: string; name: string; attemptsLeft?: number };
 
 /**
  * Hubungkan toko ShopeePay lewat login Shopee Partner + OTP.
@@ -93,18 +95,38 @@ export function ConnectMerchantModal({
   const { busy, error, setError, run } = useAction();
   const qrisOk = qrisLooksValid(qris);
 
-  const finish = async (res: Awaited<ReturnType<ConsoleActions["otpVerify"]>>) => {
+  /** Tahap akhir login (request terpisah). Bila Shopee lambat, bisa dicoba lagi tanpa OTP baru. */
+  const completeLogin = async (verificationId: string, merchantId: string, name: string): Promise<void> => {
+    setStep({ kind: "finishing", verificationId, merchantId, name });
+    try {
+      await finish(await api.otpComplete(verificationId, merchantId, qris.trim()));
+    } catch (err) {
+      const retryId = err instanceof ConsoleError && typeof err.body["verification_id"] === "string" ? (err.body["verification_id"] as string) : "";
+      const attemptsLeft = err instanceof ConsoleError ? (err.body["attempts_left"] as number | undefined) : undefined;
+      setStep({ kind: "finishing", verificationId: retryId, merchantId, name, attemptsLeft });
+      throw err;
+    }
+  };
+
+  const finish = async (res: Awaited<ReturnType<ConsoleActions["otpVerify"]>>): Promise<void> => {
     if (res.status === "MERCHANT_SELECTION_NEEDED") {
       setPick(res.merchants[0]?.id ?? "");
       setStep({ kind: "select", verificationId: res.verification_id, merchants: res.merchants });
       return;
     }
+    if (res.status === "VERIFIED") return completeLogin(res.verification_id, res.merchant_id, res.merchant_name);
     setPassword("");
     await onConnected(res.merchant.name || "Merchant");
   };
 
   const subtitle =
-    step.kind === "form" ? "Langkah 1 dari 2 · Akun Shopee Partner" : step.kind === "otp" ? `Langkah 2 dari 2 · Kode OTP dikirim ke ${step.phone}` : "Pilih merchant yang akan dihubungkan";
+    step.kind === "form"
+      ? "Langkah 1 dari 2 · Akun Shopee Partner"
+      : step.kind === "otp"
+        ? `Langkah 2 dari 2 · Kode OTP dikirim ke ${step.phone}`
+        : step.kind === "select"
+          ? "Pilih merchant yang akan dihubungkan"
+          : "OTP diterima · menyelesaikan login Shopee";
 
   return (
     <Modal onClose={onClose} title={<ModalHeading title="Hubungkan Merchant ShopeePay" subtitle={subtitle} />}>
@@ -240,12 +262,57 @@ export function ConnectMerchantModal({
         </form>
       )}
 
+      {step.kind === "finishing" && (
+        <div className="space-y-3.5">
+          {busy ? (
+            <div className="flex items-center gap-3 rounded-[12px] bg-[#F3F6FA] px-3.5 py-3 text-[12.5px] text-[#334155]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#2D3FE7] flex-shrink-0" />
+              Menghubungkan {step.name} ke Shopee… biasanya beberapa detik.
+            </div>
+          ) : (
+            error && (
+              <ErrorNote>
+                {error}
+                {step.verificationId
+                  ? <> · OTP tetap berlaku, coba lagi{step.attemptsLeft !== undefined && <> (sisa {step.attemptsLeft} percobaan)</>}</>
+                  : <> · Kesempatan habis, kirim OTP baru.</>}
+              </ErrorNote>
+            )
+          )}
+          <FormActions>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError(null);
+                setStep({ kind: "form" });
+              }}
+              className={softBtn}
+            >
+              Mulai ulang
+            </button>
+            {step.verificationId && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void run(() => completeLogin(step.verificationId, step.merchantId, step.name))}
+                className={`${primaryBtn} inline-flex items-center gap-2`}
+              >
+                {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Coba lagi
+              </button>
+            )}
+          </FormActions>
+        </div>
+      )}
+
       {step.kind === "select" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             if (!pick) return;
-            void run(async () => finish(await api.otpComplete(step.verificationId, pick, qris.trim())));
+            const name = step.merchants.find((m) => m.id === pick)?.name ?? pick;
+            void run(() => completeLogin(step.verificationId, pick, name));
           }}
           className="space-y-3"
         >
