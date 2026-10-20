@@ -27,9 +27,21 @@ body {
 }
 .animate-fade-in { animation: fade-in 0.18s ease-out; }
 
+/* slider kartu landing yang berjalan terus */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee var(--marquee-duration, 80s) linear infinite; will-change: transform; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in { animation: none; }
   * { transition: none !important; }
+  .marquee-track { animation: none; }
+  .marquee { overflow-x: auto; }
 }
 
 button:focus-visible,

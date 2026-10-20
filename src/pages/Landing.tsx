@@ -25,6 +25,7 @@ const landingStyles = `
           .iso-card { transform: scale(0.76) rotateX(49deg) rotateZ(-36deg) skewX(4deg); }
         }
         .no-scrollbar { scrollbar-width: none; }
+        section[id] { scroll-margin-top: 88px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
       `;
 

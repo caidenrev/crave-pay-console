@@ -1,46 +1,9 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link } from "react-router-dom";
-import { heroStats, heroWallets, navItems, type NavItem } from "../../content/landing";
-import { CraveLogo } from "./CraveLogo";
+import { heroStats, heroWallets } from "../../content/landing";
 import { IsoCardStack } from "./IsoCardStack";
+import { LandingNav } from "./LandingNav";
 import { TileGridBackground } from "./TileGridBackground";
-
-const HeroNav: React.FC = () => {
-  const [activeNav, setActiveNav] = useState<string>("Beranda");
-  const scrollTo = (item: NavItem) => {
-    setActiveNav(item.label);
-    document.querySelector(item.href)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  return (
-    <header className="flex items-center justify-between py-2">
-      <CraveLogo variant="dark" />
-
-      <nav className="hidden md:flex items-center bg-white/55 backdrop-blur-md border border-white/90 rounded-full p-1.5 shadow-[0_2px_15px_rgba(0,0,0,0.025)]">
-        {navItems.map((item) => {
-          const isActive = activeNav === item.label;
-          return (
-            <button
-              key={item.label}
-              onClick={() => scrollTo(item)}
-              className={`px-6 py-2 rounded-full text-[13px] font-medium transition-all duration-200 ${
-                isActive ? "bg-white text-[#0F172A] shadow-[0_2px_8px_rgba(0,0,0,0.05)] font-semibold" : "text-[#3A4256] hover:text-[#0F172A]"
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
-
-      <Link
-        to="/dashboard"
-        className="bg-white/95 hover:bg-white text-[#0F172A] border border-gray-200/80 rounded-full px-7 py-2.5 text-[13px] font-medium shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all hover:shadow-md active:scale-95"
-      >
-        Masuk
-      </Link>
-    </header>
-  );
-};
 
 const HeroIntro: React.FC = () => (
   <div className="lg:col-span-4 flex flex-col justify-between z-20">
@@ -96,7 +59,7 @@ export const HeroSection: React.FC = () => (
     <TileGridBackground variant="light" rows={9} cols={14} />
 
     <div className="relative z-10 max-w-[1220px] mx-auto px-6 sm:px-10">
-      <HeroNav />
+      <LandingNav />
 
       <div className="mt-12 lg:mt-16 relative">
         <h1 className="text-[44px] sm:text-[58px] lg:text-[68px] font-semibold text-[#0F172A] leading-[1.11] tracking-[-0.032em] max-w-[760px]">
