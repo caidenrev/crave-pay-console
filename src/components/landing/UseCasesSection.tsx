@@ -2,8 +2,13 @@ import React from "react";
 import { useCasesRow1, useCasesRow2, type UseCase } from "../../content/landing";
 import { TileGridBackground } from "./TileGridBackground";
 
+/** Detik per kartu: menentukan kecepatan slider (≈37 px/dtk, sama untuk semua baris). */
+const SECONDS_PER_CARD = 10;
+/** Minimal kartu per putaran, supaya satu putaran lebih lebar dari layar lebar (1920px+). */
+const MIN_CARDS_PER_LOOP = 8;
+
 const UseCaseCard: React.FC<UseCase> = ({ quote, name, role, icon: Icon }) => (
-  <div className="min-w-[300px] sm:min-w-[350px] bg-white rounded-[20px] p-6 border border-gray-100 shadow-[0_6px_24px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+  <div className="w-[300px] sm:w-[350px] shrink-0 bg-white rounded-[20px] p-6 border border-gray-100 shadow-[0_6px_24px_rgba(0,0,0,0.03)] flex flex-col justify-between">
     <div>
       <span className="text-[28px] leading-none font-serif text-gray-300 select-none">❝</span>
       <p className="text-[14.5px] font-medium text-[#141A2A] leading-[1.5] mt-2">{quote}</p>
@@ -19,6 +24,38 @@ const UseCaseCard: React.FC<UseCase> = ({ quote, name, role, icon: Icon }) => (
     </div>
   </div>
 );
+
+/**
+ * Baris kartu yang berjalan terus (marquee). Isi satu putaran ditampilkan dua
+ * kali dan digeser -50%, jadi sambungannya tidak terlihat. Berhenti saat
+ * kursor di atasnya; tanpa animasi bila pengguna memilih "kurangi gerakan".
+ */
+const MarqueeRow: React.FC<{ items: UseCase[]; reverse?: boolean }> = ({ items, reverse = false }) => {
+  const loop: UseCase[] = [];
+  while (loop.length < MIN_CARDS_PER_LOOP) loop.push(...items);
+  return (
+    <div
+      className="marquee overflow-hidden py-1"
+      style={{
+        maskImage: "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
+        WebkitMaskImage: "linear-gradient(to right, transparent, #000 6%, #000 94%, transparent)",
+      }}
+    >
+      <div
+        className={`marquee-track flex w-max ${reverse ? "marquee-reverse" : ""}`}
+        style={{ "--marquee-duration": `${loop.length * SECONDS_PER_CARD}s` } as React.CSSProperties}
+      >
+        {[0, 1].map((copy) => (
+          <div key={copy} className="flex gap-5 pr-5" aria-hidden={copy === 1 ? true : undefined}>
+            {loop.map((item, i) => (
+              <UseCaseCard key={`${item.name}-${i}`} {...item} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const UseCasesSection: React.FC = () => (
   <section className="relative bg-[#F1F4FA] py-24 overflow-hidden">
@@ -41,16 +78,8 @@ export const UseCasesSection: React.FC = () => (
     </div>
 
     <div className="relative z-10 space-y-5">
-      <div className="flex gap-5 px-4 lg:-ml-28 overflow-x-auto no-scrollbar pb-1">
-        {useCasesRow1.map((item) => (
-          <UseCaseCard key={item.name} {...item} />
-        ))}
-      </div>
-      <div className="flex gap-5 px-4 lg:-ml-64 overflow-x-auto no-scrollbar pt-1">
-        {useCasesRow2.map((item) => (
-          <UseCaseCard key={item.name} {...item} />
-        ))}
-      </div>
+      <MarqueeRow items={useCasesRow1} />
+      <MarqueeRow items={useCasesRow2} reverse />
     </div>
   </section>
 );
