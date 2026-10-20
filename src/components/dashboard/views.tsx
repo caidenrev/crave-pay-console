@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { Briefcase, Building2, ChevronRight, Info, KeyRound, Palette, Wallet } from "lucide-react";
+import { Briefcase, Building2, ChevronRight, Info, KeyRound, Palette, QrCode, Wallet } from "lucide-react";
 import { rupiah, rupiahShort } from "../../lib/data";
 import { BarsCard, KpiCard } from "./cards";
 import { primaryBtn, softBtn, panelClass } from "./styles";
-import { AppShareTable, AppsTable, InvoiceTable, MerchantTable } from "./tables";
+import { MerchantManageGrid } from "./MerchantManage";
+import { AppShareTable, AppsTable, InvoiceTable } from "./tables";
 import { CodeBlock, Delta, FilterTabs, SearchPill } from "./ui";
 import type { DashboardState } from "./useDashboard";
 
@@ -205,31 +206,29 @@ export function MerchantsView({ d }: ViewProps) {
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <KpiCard label="Volume Semua Merchant (30 hari)" icon={Wallet} value={rupiah(d.vol30)}>
-          <span className="text-[#64748B] font-medium truncate">Sebelumnya: {rupiahShort(d.volPrev30)}</span>
-          <Delta current={d.vol30} previous={d.volPrev30} />
+        <KpiCard label="Siap Terima Pembayaran" icon={QrCode} value={<>{d.readyMerchants.length}/{d.merchants.length} Merchant</>} gap={false}>
+          <span className="text-[#64748B] font-medium">Sesi aktif + QRIS statis</span>
+          {d.readyMerchants.length < d.merchants.length && (
+            <button onClick={() => d.setMerchantFilter("Tanpa QRIS")} className="text-[#D97706] font-bold cursor-pointer hover:underline">
+              Perlu dicek
+            </button>
+          )}
         </KpiCard>
 
         <KpiCard label="Merchant Terhubung" icon={Building2} value={<>{d.connectedCount} Merchant</>} gap={false}>
-          <span className="text-[#64748B] font-medium">Bulan ini: {d.newMerchantsThisMonth} baru</span>
-          <span className="text-[#22C55E] font-bold flex items-center gap-1">
-            +{d.newMerchantsThisMonth} <span className="text-[10px]">▲</span>
-          </span>
+          <span className="text-[#64748B] font-medium">{d.needsLogin.length ? `${d.needsLogin.length} perlu login ulang` : "Semua sesi aktif"}</span>
+          {d.needsLogin.length > 0 && (
+            <button onClick={() => d.setMerchantFilter("Perlu Login")} className="text-[#D97706] font-bold cursor-pointer hover:underline">
+              Lihat
+            </button>
+          )}
         </KpiCard>
       </div>
-
-      <BarsCard
-        title="Volume per Merchant (30 hari)"
-        action={{ label: "Buka transaksi", onClick: () => d.goTransactions("Lunas") }}
-        bars={d.mBars}
-        selectedId={d.selectedMerchantBarId}
-        onSelect={d.setSelectedMerchantBarId}
-      />
 
       <div className={panelClass}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-[16px] font-bold text-[#0F172A]">Daftar Merchant</h2>
+            <h2 className="text-[16px] font-bold text-[#0F172A]">Kelola Merchant</h2>
             <SearchPill
               id="merchant-search"
               className="hidden sm:flex"
@@ -242,7 +241,15 @@ export function MerchantsView({ d }: ViewProps) {
           </div>
           <FilterTabs tabs={d.merchantTabs} value={d.merchantFilter} onChange={d.setMerchantFilter} />
         </div>
-        <MerchantTable rows={d.filteredMerchants} apps={d.apps} volumeOf={d.merchantVolume} onOpen={d.setSelectedMerchant} />
+        <MerchantManageGrid
+          merchants={d.filteredMerchants}
+          appsOf={d.appsOf}
+          canManage={d.canManageMerchants}
+          onOpen={d.setSelectedMerchant}
+          onRelogin={d.openConnect}
+          onQris={d.openStaticQris}
+          onAction={d.merchantAction}
+        />
       </div>
     </>
   );

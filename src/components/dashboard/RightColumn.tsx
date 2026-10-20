@@ -1,6 +1,6 @@
 import { Contact } from "lucide-react";
-import { ClientOnboardingIllustration, ClientRetentionDonutChart, ProgressDonutChart, PromoIllustration } from "../art";
-import { pct, rupiah, rupiahShort } from "../../lib/data";
+import { ClientOnboardingIllustration, ProgressDonutChart, PromoIllustration } from "../art";
+import { pct, rupiah } from "../../lib/data";
 import { DonutCard, KpiCard, KpiLink, LegendItem, PromoCard } from "./cards";
 import { SEGMENT_COLORS, SEGMENT_OUTER } from "./constants";
 import { ProfileMenu } from "./ProfileMenu";
@@ -49,29 +49,12 @@ function OverviewRight({ d }: { d: DashboardState }) {
 }
 
 function MerchantRight({ d }: { d: DashboardState }) {
-  const top3 = d.appShare.slice(0, 3);
   return (
     <>
       <KpiCard label="Tagihan Menunggu" icon={Contact} value={rupiah(d.pendingTotal)} gap={false}>
         <span className="text-[#64748B] font-medium">{d.pendingInvoices.length} tagihan aktif</span>
         <KpiLink onClick={() => d.goTransactions("Menunggu")}>Lihat</KpiLink>
       </KpiCard>
-
-      <DonutCard
-        title="Porsi per Aplikasi"
-        action={{ label: "Buka analitik", onClick: () => d.setActiveNav("Analitik") }}
-        chart={
-          <ClientRetentionDonutChart
-            centerValue={rupiahShort(d.vol30)}
-            centerLabel="Volume 30 hari"
-            segments={top3.map((r, i) => ({ share: r.share, color: SEGMENT_COLORS[i]!, outer: SEGMENT_OUTER[i]! }))}
-          />
-        }
-      >
-        {top3.map((r, i) => (
-          <LegendItem key={r.app.id} color={SEGMENT_COLORS[i]!} label={r.app.name} value={pct(r.share)} truncate />
-        ))}
-      </DonutCard>
 
       <PromoCard
         lines={["Tambah toko ShopeePay", "lewat OTP"]}

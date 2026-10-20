@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions } from "../../../lib/consoleApi";
 import type { AppItem, Merchant } from "../../../lib/data";
-import type { KeyAction } from "../constants";
+import type { KeyAction, MerchantAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
 
@@ -565,6 +565,78 @@ export function KeyActionModal({ kind, app, onClose, onConfirm }: { kind: KeyAct
             <SubmitBtn busy={busy} disabled={!ok}>
               {copy.confirm}
             </SubmitBtn>
+          )}
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- aksi merchant */
+
+const MERCHANT_ACTION_COPY: Record<MerchantAction, { title: string; body: (apps: number) => string; confirm: string }> = {
+  disconnect: {
+    title: "Logout merchant dari Shopee?",
+    body: (apps) =>
+      `Sesi Shopee dihapus dari gateway. ${apps ? `${apps} aplikasi yang memakai merchant ini tidak bisa membuat tagihan baru` : "Tagihan baru tidak bisa dibuat"} sampai merchant login ulang lewat OTP. API key dan QRIS statis tetap tersimpan.`,
+    confirm: "Logout",
+  },
+  release: {
+    title: "Hapus merchant dari organisasi?",
+    body: (apps) =>
+      apps
+        ? `Merchant ini masih dipakai ${apps} aplikasi. Hapus dulu aplikasinya di tab API Key, lalu coba lagi.`
+        : "Sesi Shopee dihapus dan merchant hilang dari daftar. Riwayat transaksi tetap tersimpan. Merchant bisa dihubungkan lagi kapan saja lewat OTP.",
+    confirm: "Hapus merchant",
+  },
+};
+
+/** Konfirmasi logout / hapus merchant. Hapus wajib mengetik nama merchant. */
+export function MerchantActionModal({
+  kind,
+  merchant,
+  appCount,
+  onClose,
+  onConfirm,
+}: {
+  kind: MerchantAction;
+  merchant: Merchant;
+  appCount: number;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}) {
+  const copy = MERCHANT_ACTION_COPY[kind];
+  const [typed, setTyped] = useState("");
+  const { busy, error, run } = useAction();
+  const blocked = kind === "release" && appCount > 0;
+  const ok = !blocked && (kind !== "release" || typed.trim() === merchant.name);
+  const dangerBtn =
+    "px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2";
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title={copy.title} subtitle={merchant.name} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (ok) void run(onConfirm);
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <p className="text-[12.5px] text-[#334155] leading-relaxed">{copy.body(appCount)}</p>
+        {kind === "release" && !blocked && (
+          <Field id="ma-confirm" label={`Ketik "${merchant.name}" untuk konfirmasi`}>
+            <input id="ma-confirm" autoFocus autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} className={inputClass} />
+          </Field>
+        )}
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            {blocked ? "Tutup" : "Batal"}
+          </button>
+          {!blocked && (
+            <button type="submit" className={dangerBtn} disabled={!ok || busy}>
+              {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {copy.confirm}
+            </button>
           )}
         </FormActions>
       </form>

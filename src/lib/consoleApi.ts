@@ -102,6 +102,11 @@ export function consoleActions(orgId: string) {
       request<OtpResult>("POST", "merchants/otp/complete", orgId, { verification_id: verificationId, merchant_id: merchantId, static_qris: staticQris }),
     setStaticQris: (merchantId: string, staticQris: string) =>
       request<{ success: boolean }>("PUT", `merchants/${encodeURIComponent(merchantId)}/static-qris`, orgId, { static_qris: staticQris }),
+    /** Logout merchant dari Shopee; merchant & aplikasinya tetap, bisa login ulang via OTP. */
+    disconnectMerchant: (merchantId: string) =>
+      request<{ success: boolean }>("POST", `merchants/${encodeURIComponent(merchantId)}/disconnect`, orgId),
+    /** Hapus merchant dari organisasi (ditolak bila masih dipakai aplikasi). */
+    releaseMerchant: (merchantId: string) => request<{ success: boolean }>("DELETE", `merchants/${encodeURIComponent(merchantId)}`, orgId),
     createApp: (name: string, merchantId: string) => request<NewAppKeys>("POST", "apps", orgId, { name, merchant_id: merchantId }),
     renameApp: (appId: string, name: string) => request<{ name: string }>("PATCH", `apps/${encodeURIComponent(appId)}`, orgId, { name }),
     deleteApp: (appId: string) => request<{ success: boolean }>("DELETE", `apps/${encodeURIComponent(appId)}`, orgId),
