@@ -3,9 +3,6 @@ import {
   DAY_MS,
   NOW,
   countPaid,
-  initialApps,
-  initialInvoices,
-  initialMerchants,
   merchantBars,
   newDemoClientKey,
   newDemoKey,
@@ -28,15 +25,23 @@ import {
   type MerchantFilter,
   type NavTab,
 } from "./constants";
+import type { ConsoleData } from "../../lib/consoleApi";
 
-/** Semua state, angka turunan, dan aksi dashboard (data contoh; nanti diganti API konsol). */
-export function useDashboard() {
+/** Semua state, angka turunan, dan aksi dashboard, berangkat dari data asli gateway. */
+export function useDashboard(initial: ConsoleData) {
+  const { user, org } = initial;
   const [activeNav, setActiveNav] = useState<NavTab>("Ringkasan");
 
   // data
-  const [merchants, setMerchants] = useState<Merchant[]>(initialMerchants);
-  const [apps, setApps] = useState<AppItem[]>(initialApps);
-  const [invoices, setInvoices] = useState<Invoice[]>(initialInvoices);
+  const [merchants, setMerchants] = useState<Merchant[]>(initial.merchants);
+  const [apps, setApps] = useState<AppItem[]>(initial.apps);
+  const [invoices, setInvoices] = useState<Invoice[]>(initial.invoices);
+
+  // Aksi kelola yang backend-nya belum ada membuka penanda "segera hadir",
+  // supaya tidak ada tombol yang pura-pura berhasil di atas data asli.
+  const [comingSoon, setComingSoon] = useState<string | null>(null);
+  const soon = (feature: string) => setComingSoon(feature);
+  const displayName = (user.email.split("@")[0] ?? "").replace(/^./, (c) => c.toUpperCase());
 
   // ringkasan
   const weeks = useMemo(() => weeklyBars(invoices), [invoices]);
@@ -291,10 +296,13 @@ export function useDashboard() {
     setPendingKeyAction(null);
   };
 
+  const openConnect = () => soon("Hubungkan merchant lewat OTP");
+  const openCreateApp = () => soon("Buat API key dari console");
+  const openTestInvoice = () => soon("Buat tagihan uji");
   const togglePlusAction = () => {
-    if (activeNav === "Merchant") setIsConnectOpen(true);
-    else if (activeNav === "API Key") setIsCreateAppOpen(true);
-    else setIsTestInvoiceOpen(true);
+    if (activeNav === "Merchant") openConnect();
+    else if (activeNav === "API Key") openCreateApp();
+    else openTestInvoice();
   };
   const plusTitle = activeNav === "Merchant" ? "Hubungkan merchant" : activeNav === "API Key" ? "Buat API key" : "Buat tagihan uji";
 
@@ -399,6 +407,16 @@ export function useDashboard() {
     createTestInvoice,
     createApp,
     togglePlusAction,
+    openConnect,
+    openCreateApp,
+    openTestInvoice,
+    comingSoon,
+    setComingSoon,
+    soon,
+    // akun & organisasi
+    user,
+    org,
+    displayName,
     plusTitle,
   };
 }

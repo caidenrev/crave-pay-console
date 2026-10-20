@@ -164,24 +164,42 @@ export function MerchantTable({
   );
 }
 
-/** `pgk_live_9f3a…c21e` → `pgk_live_••••c21e` */
-const maskKey = (prefix: string, value: string) => `${prefix}••••${value.slice(-4)}`;
+/** `pgk_pub_K7-0KSR4…` → `pgk_pub_••••NChA` (awalan dikenali, sisanya disamarkan). */
+const maskKey = (value: string) => {
+  const prefix = value.match(/^pgk_(pub_)?(live_|test_)?/)?.[0] ?? "";
+  return `${prefix}••••${value.slice(-4)}`;
+};
 
 /** Secret key selalu tersamar; client key bisa diintip & disalin. */
 function AppKeys({ app }: { app: AppItem }) {
   const [showClient, setShowClient] = useState(false);
-  const secretPrefix = app.keyPreview.split("_").slice(0, 2).join("_") + "_";
-  const clientPrefix = app.clientKey.split("_").slice(0, 3).join("_") + "_";
+  // gateway hanya menyimpan hash secret key, jadi bisa jadi tidak ada potongan apa pun
+  const secretShown = app.keyPreview ? maskKey(app.keyPreview) : "pgk_••••••••";
+  if (!app.clientKey) {
+    return (
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-1.5" title="Secret key tidak bisa ditampilkan lagi. Ganti key kalau hilang.">
+          <span className="w-[46px] text-[10.5px] font-bold text-[#64748B] uppercase">Secret</span>
+          <Lock className="w-3 h-3 text-[#94A3B8]" />
+          <span className="font-mono text-[12px] text-[#334155]">{secretShown}</span>
+        </div>
+        <div className="flex items-center gap-1.5" title="Client key dibuat otomatis saat aplikasi membuat tagihan berikutnya.">
+          <span className="w-[46px] text-[10.5px] font-bold text-[#64748B] uppercase">Client</span>
+          <span className="text-[11.5px] text-[#94A3B8]">dibuat saat tagihan berikutnya</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1.5" title="Secret key tidak bisa ditampilkan lagi. Ganti key kalau hilang.">
         <span className="w-[46px] text-[10.5px] font-bold text-[#64748B] uppercase">Secret</span>
         <Lock className="w-3 h-3 text-[#94A3B8]" />
-        <span className="font-mono text-[12px] text-[#334155]">{maskKey(secretPrefix, app.keyPreview)}</span>
+        <span className="font-mono text-[12px] text-[#334155]">{secretShown}</span>
       </div>
       <div className="flex items-center gap-1.5">
         <span className="w-[46px] text-[10.5px] font-bold text-[#64748B] uppercase">Client</span>
-        <span className="font-mono text-[12px] text-[#2D3FE7]">{showClient ? app.clientKey : maskKey(clientPrefix, app.clientKey)}</span>
+        <span className="font-mono text-[12px] text-[#2D3FE7]">{showClient ? app.clientKey : maskKey(app.clientKey)}</span>
         <button
           type="button"
           onClick={() => setShowClient((v) => !v)}

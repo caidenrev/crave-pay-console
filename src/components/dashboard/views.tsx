@@ -120,7 +120,7 @@ export function ApiKeysView({ d }: ViewProps) {
       <div className={panelClass}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <h2 className="text-[16px] font-bold text-[#0F172A]">Aplikasi & API Key</h2>
-          <button className={`${primaryBtn} inline-flex items-center gap-2`} onClick={() => d.setIsCreateAppOpen(true)}>
+          <button className={`${primaryBtn} inline-flex items-center gap-2`} onClick={d.openCreateApp}>
             <KeyRound className="w-4 h-4" /> Buat API key
           </button>
         </div>
@@ -128,10 +128,10 @@ export function ApiKeysView({ d }: ViewProps) {
           apps={d.apps}
           merchantName={d.merchantName}
           actions={{
-            onEdit: d.setEditingApp,
-            onRollSecret: (app) => d.setPendingKeyAction({ kind: "rollSecret", app }),
-            onRollClient: (app) => d.setPendingKeyAction({ kind: "rollClient", app }),
-            onDelete: (app) => d.setPendingKeyAction({ kind: "delete", app }),
+            onEdit: (app) => d.soon(`Edit aplikasi ${app.name}`),
+            onRollSecret: (app) => d.soon(`Ganti secret key ${app.name}`),
+            onRollClient: (app) => d.soon(`Ganti client key ${app.name}`),
+            onDelete: (app) => d.soon(`Hapus aplikasi ${app.name}`),
           }}
         />
         <p className="mt-4 text-[11.5px] text-[#64748B] flex items-start gap-2">

@@ -1,7 +1,8 @@
 import React from "react";
-import { Globe, Mail, Phone, QrCode, type LucideIcon } from "lucide-react";
+import { AppWindow, Clock, Globe, Hash, QrCode, Store, type LucideIcon } from "lucide-react";
 import { renderAvatar } from "../../art";
-import { dateTime, organization, rupiah, team, type Invoice, type Merchant } from "../../../lib/data";
+import type { ConsoleOrg, ConsoleUser } from "../../../lib/consoleApi";
+import { dateTime, rupiah, type Invoice, type Merchant } from "../../../lib/data";
 import { MERCHANT_STATUS_LABEL } from "../constants";
 import { primaryBtn, softBlueBtn } from "../styles";
 import { CodeBlock, Modal, ModalHeading, ModeTag, StatusPill } from "../ui";
@@ -51,11 +52,13 @@ function ModalActions({ children }: { children: React.ReactNode }) {
 export function MerchantDetailModal({
   merchant,
   volume,
+  appNames,
   onClose,
   onRelogin,
 }: {
   merchant: Merchant;
   volume: number;
+  appNames: string[];
   onClose: () => void;
   onRelogin: () => void;
 }) {
@@ -87,17 +90,23 @@ export function MerchantDetailModal({
       </SummaryGrid>
 
       <div className="space-y-2.5 text-[12.5px] text-[#334155] mb-5">
-        <InfoRow icon={Mail} label="Email" valueClass={`${strong} truncate`}>
-          {merchant.email}
+        <InfoRow icon={Hash} label="ID merchant Shopee" valueClass={`${strong} font-mono text-[12px]`}>
+          {merchant.shopeeMerchantId || "-"}
         </InfoRow>
-        <InfoRow icon={Phone} label="Nomor Shopee" valueClass={strong}>
-          {merchant.phone}
+        <InfoRow icon={Store} label="Store ID" valueClass={`${strong} font-mono text-[12px]`}>
+          {merchant.storeId || "-"}
         </InfoRow>
         <InfoRow icon={Globe} label="ID gateway" valueClass="font-mono text-[11.5px] text-[#2D3FE7] truncate">
           {merchant.id}
         </InfoRow>
-        <InfoRow icon={QrCode} label="QRIS statis" valueClass={strong} last>
+        <InfoRow icon={AppWindow} label="Aplikasi" valueClass={`${strong} truncate`}>
+          {appNames.length ? appNames.join(", ") : "Belum ada"}
+        </InfoRow>
+        <InfoRow icon={QrCode} label="QRIS statis" valueClass={strong}>
           {merchant.qrisSet ? "Sudah diatur" : "Belum diatur"}
+        </InfoRow>
+        <InfoRow icon={Clock} label="Sesi diperbarui" valueClass={strong} last>
+          {dateTime(merchant.connectedAt)}
         </InfoRow>
       </div>
 
@@ -230,27 +239,43 @@ export function RevealKeyModal({
   );
 }
 
-export function SettingsModal({ onClose }: { onClose: () => void }) {
+/** Penanda fitur kelola yang backend-nya belum tersedia. */
+export function ComingSoonModal({ feature, onClose }: { feature: string; onClose: () => void }) {
   return (
-    <Modal wide onClose={onClose} title={<ModalHeading title="Pengaturan organisasi" subtitle={organization.name} />}>
-      <h4 className="text-[13px] font-bold mb-2">Anggota tim</h4>
+    <Modal onClose={onClose} title={<ModalHeading title="Segera hadir" subtitle={feature} />}>
+      <p className="text-[12.5px] text-[#334155] leading-relaxed">
+        Dashboard sudah memakai data asli dari gateway, tapi aksi ini belum bisa dijalankan dari console. Sementara itu, perubahan dilakukan oleh admin
+        Crave Pay.
+      </p>
+      <div className="mt-5 flex justify-end">
+        <button onClick={onClose} className={primaryBtn}>
+          Mengerti
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+export function SettingsModal({ org, user, onClose }: { org: ConsoleOrg; user: ConsoleUser; onClose: () => void }) {
+  return (
+    <Modal wide onClose={onClose} title={<ModalHeading title="Pengaturan organisasi" subtitle={org.name} />}>
+      <h4 className="text-[13px] font-bold mb-2">Akunmu</h4>
       <ul className="divide-y divide-dashed divide-[#E2E8F0] mb-5">
-        {team.map((t) => (
-          <li key={t.id} className="py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
-            <div className="min-w-0">
-              <div className="font-bold text-[#0F172A]">{t.name}</div>
-              <div className="text-[#64748B] truncate">{t.email}</div>
-            </div>
-            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F3F6FA] text-[#334155]">{t.role}</span>
-          </li>
-        ))}
+        <li className="py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
+          <div className="min-w-0">
+            <div className="font-bold text-[#0F172A] truncate">{user.email}</div>
+            <div className="text-[#64748B] font-mono text-[11px] truncate">{org.id}</div>
+          </div>
+          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F3F6FA] text-[#334155] capitalize">{org.role}</span>
+        </li>
       </ul>
       <h4 className="text-[13px] font-bold mb-2">Keamanan</h4>
       <ul className="text-[12.5px] text-[#334155] space-y-1.5 mb-5 list-disc pl-5">
-        <li>2FA wajib untuk Owner dan Admin.</li>
+        <li>Akun console dibuat lewat undangan; password diatur sendiri oleh pemilik akun.</li>
         <li>Sesi Shopee disimpan terenkripsi di gateway; OTP tidak pernah disimpan.</li>
+        <li>Secret key aplikasi hanya disimpan sebagai hash.</li>
       </ul>
-      <p className="text-[11.5px] text-[#64748B]">Undang anggota dan atur peran akan aktif setelah login konsol tersambung.</p>
+      <p className="text-[11.5px] text-[#64748B]">Daftar anggota, undang anggota, dan atur peran segera hadir.</p>
       <div className="mt-5 flex justify-end">
         <button onClick={onClose} className={primaryBtn}>
           Tutup

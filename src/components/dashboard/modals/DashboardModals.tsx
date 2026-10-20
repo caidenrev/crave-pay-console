@@ -1,33 +1,26 @@
-import type { Merchant } from "../../../lib/data";
 import type { DashboardState } from "../useDashboard";
-import { InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal } from "./DetailModals";
-import { ConnectMerchantModal, CreateAppModal, EditAppModal, KeyActionModal, TestInvoiceModal } from "./FormModals";
+import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, SettingsModal } from "./DetailModals";
 
-const DEMO_AVATARS: Merchant["avatarType"][] = ["sophie", "sam", "alex", "maya"];
-
-/** Semua modal dashboard; masing-masing tampil sesuai state di useDashboard. */
+/**
+ * Modal dashboard yang tampil sesuai state di useDashboard.
+ * Form kelola (FormModals: hubungkan merchant, buat/ganti key, tagihan uji)
+ * belum dipasang di sini karena backend-nya menyusul (tahap D4/D5); aksinya
+ * membuka ComingSoonModal.
+ */
 export function DashboardModals({ d }: { d: DashboardState }) {
-  const { selectedMerchant, selectedInvoice, revealedKey } = d;
+  const { selectedMerchant, selectedInvoice } = d;
   return (
     <>
       {selectedMerchant && (
         <MerchantDetailModal
           merchant={selectedMerchant}
           volume={d.merchantVolume(selectedMerchant.id)}
+          appNames={d.apps.filter((a) => a.merchantId === selectedMerchant.id).map((a) => a.name)}
           onClose={() => d.setSelectedMerchant(null)}
           onRelogin={() => {
             d.setSelectedMerchant(null);
-            d.setIsConnectOpen(true);
+            d.openConnect();
           }}
-        />
-      )}
-
-      {d.isConnectOpen && (
-        <ConnectMerchantModal
-          onClose={() => d.setIsConnectOpen(false)}
-          onConnected={d.connectMerchant}
-          avatarFor={(n) => DEMO_AVATARS[n % 4]!}
-          count={d.merchants.length}
         />
       )}
 
@@ -41,43 +34,9 @@ export function DashboardModals({ d }: { d: DashboardState }) {
         />
       )}
 
-      {d.isTestInvoiceOpen && (
-        <TestInvoiceModal apps={d.apps.filter((a) => a.mode === "test")} onClose={() => d.setIsTestInvoiceOpen(false)} onCreate={d.createTestInvoice} />
-      )}
+      {d.isSettingsOpen && <SettingsModal org={d.org} user={d.user} onClose={() => d.setIsSettingsOpen(false)} />}
 
-      {d.isCreateAppOpen && (
-        <CreateAppModal merchants={d.merchants.filter((m) => m.status === "connected")} onClose={() => d.setIsCreateAppOpen(false)} onCreate={d.createApp} />
-      )}
-
-      {revealedKey && (
-        <RevealKeyModal
-          appName={revealedKey.app.name}
-          apiKey={revealedKey.key}
-          clientKey={revealedKey.app.clientKey}
-          rolled={revealedKey.rolled}
-          onClose={() => d.setRevealedKey(null)}
-        />
-      )}
-
-      {d.editingApp && (
-        <EditAppModal
-          app={d.editingApp}
-          merchantName={d.merchantName(d.editingApp.merchantId)}
-          onClose={() => d.setEditingApp(null)}
-          onSave={(patch) => d.updateApp(d.editingApp!.id, patch)}
-        />
-      )}
-
-      {d.pendingKeyAction && (
-        <KeyActionModal
-          kind={d.pendingKeyAction.kind}
-          app={d.pendingKeyAction.app}
-          onClose={() => d.setPendingKeyAction(null)}
-          onConfirm={d.confirmKeyAction}
-        />
-      )}
-
-      {d.isSettingsOpen && <SettingsModal onClose={() => d.setIsSettingsOpen(false)} />}
+      {d.comingSoon && <ComingSoonModal feature={d.comingSoon} onClose={() => d.setComingSoon(null)} />}
     </>
   );
 }
