@@ -81,6 +81,8 @@ export interface OtpRequested {
 
 export type OtpResult =
   | { status: "CONNECTED"; merchant: RawMerchant }
+  /** OTP diterima dan merchant-nya pasti; login diselesaikan lewat otpComplete. */
+  | { status: "VERIFIED"; verification_id: string; merchant_id: string; merchant_name: string }
   | { status: "MERCHANT_SELECTION_NEEDED"; verification_id: string; merchants: { id: string; name: string; active: boolean }[] };
 
 export interface NewAppKeys {
