@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Konfirmasi email baru</title>
+</head>
+<body style="margin:0;padding:0;background:#F3F6FA;">
+  <!-- teks pratinjau di daftar kotak masuk -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Konfirmasi email baru akun Crave Pay</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F3F6FA;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+          <!-- logo -->
+          <tr>
+            <td style="padding:0 4px 20px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;"><img src="https://pay.craveservices.my.id/email/logo-mark.png" width="28" height="28" alt="" style="display:block;border:0;"></td>
+                  <td style="vertical-align:middle;padding-left:10px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:18px;font-weight:800;color:#0F172A;letter-spacing:-0.2px;">Crave Pay</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- kartu -->
+          <tr>
+            <td style="background:#FFFFFF;border-radius:24px;padding:36px 32px;border:1px solid #E2E8F0;">
+              <p style="margin:0 0 8px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#2D3FE7;">Ganti email</p>
+              <h1 style="margin:0 0 14px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:22px;line-height:1.3;font-weight:800;color:#0F172A;">Konfirmasi email baru</h1>
+              <p style="margin:0 0 12px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14.5px;line-height:1.65;color:#475569;">Ada permintaan mengganti email akun Crave Pay dari <strong style="color:#0F172A;">{{ .Email }}</strong> menjadi <strong style="color:#0F172A;">{{ .NewEmail }}</strong>.</p>
+              <p style="margin:0 0 12px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14.5px;line-height:1.65;color:#475569;">Konfirmasi supaya perubahan ini berlaku.</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px;">
+                <tr>
+                  <td align="center" bgcolor="#2D3FE7" style="border-radius:12px;">
+                    <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 28px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:12px;">Konfirmasi email baru</a>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+                <tr>
+                  <td style="background:#F3F6FA;border-radius:14px;padding:14px 16px;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12.5px;line-height:1.6;color:#475569;">Tidak merasa meminta perubahan ini? Abaikan email ini dan segera ganti password akunmu.</td>
+                </tr>
+              </table>
+              <p style="margin:20px 0 0;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:1.6;color:#64748B;">
+                Tombol tidak berfungsi? Salin link ini ke browser:<br>
+                <a href="{{ .ConfirmationURL }}" style="color:#2D3FE7;word-break:break-all;">{{ .ConfirmationURL }}</a>
+              </p>
+            </td>
+          </tr>
+          <!-- kaki -->
+          <tr>
+            <td style="padding:22px 8px 0;font-family:'Plus Jakarta Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:11.5px;line-height:1.6;color:#64748B;text-align:center;">
+              Crave Pay · Gateway pembayaran QRIS ShopeePay untuk toko dan aplikasi<br>
+              <a href="https://pay.craveservices.my.id" style="color:#64748B;text-decoration:underline;">pay.craveservices.my.id</a> · Email ini dikirim otomatis, mohon tidak dibalas.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
