@@ -40,7 +40,7 @@ export const WebhookDoc = () => {
           </thead>
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-[#16A34A]">invoice.paid</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">invoice.paid</td>
               <td className="py-3 px-4">Mutasi pembayaran cocok dengan tagihan.</td>
               <td className="py-3 px-4">Tandai pesanan lunas, kirim barang/tiket, kurangi stok.</td>
             </tr>
@@ -50,7 +50,7 @@ export const WebhookDoc = () => {
               <td className="py-3 px-4">Batalkan pesanan, kembalikan stok/slot booking.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-[#2D3FE7]">ping</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#2D5AA0]">ping</td>
               <td className="py-3 px-4">Pengujian endpoint via tombol 'Uji Webhook' di console.</td>
               <td className="py-3 px-4">Pastikan endpoint merespons HTTP 200 OK.</td>
             </tr>
@@ -127,12 +127,12 @@ export const WebhookDoc = () => {
         Verifikasi Tanda Tangan HMAC-SHA256
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Saat kamu mengatur URL webhook di console, kamu akan diberikan <strong>Webhook Secret</strong> (berawalan <code className="font-mono text-[#2D3FE7]">whsec_...</code>). Secret ini digunakan untuk memvalidasi bahwa payload benar-benar berasal dari Crave Pay.
+        Saat kamu mengatur URL webhook di console, kamu akan diberikan <strong>Webhook Secret</strong> (berawalan <code className="font-mono text-[#2D5AA0]">whsec_...</code>). Secret ini digunakan untuk memvalidasi bahwa payload benar-benar berasal dari Crave Pay.
       </p>
 
       <div className="space-y-2 text-[14px] text-[#475569] my-3">
         <p>1. Header <code className="font-mono text-[12.5px]">X-CravePay-Signature</code> terdiri dari format: <code className="font-mono text-[12.5px]">t=&lt;timestamp_unix&gt;,v1=&lt;hex_hash&gt;</code>.</p>
-        <p>2. String yang di-hash adalah <code className="font-mono text-[12.5px] text-[#2D3FE7]">{"${t}.${rawBody}"}</code> (raw body sebelum di-JSON.parse).</p>
+        <p>2. String yang di-hash adalah <code className="font-mono text-[12.5px] text-[#2D5AA0]">{"${t}.${rawBody}"}</code> (raw body sebelum di-JSON.parse).</p>
         <p>3. Hitung HMAC-SHA256 menggunakan webhook secret apa adanya (termasuk awalan <code className="font-mono text-[12.5px]">whsec_</code>).</p>
         <p>4. Gunakan perbandingan waktu-konstan (<em>constant-time comparison</em>) untuk mencegah timing attack.</p>
         <p>5. Tolak jika selisih waktu timestamp <code className="font-mono text-[12.5px]">t</code> dengan waktu server saat ini melebihi 300 detik (5 menit).</p>

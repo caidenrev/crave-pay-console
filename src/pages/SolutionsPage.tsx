@@ -5,50 +5,95 @@ import {
   CalendarDays,
   Ticket,
   Home,
-  Check,
-  X,
+  Layers,
   Users,
   Palette,
   FileSpreadsheet,
   Bell,
   Sliders,
-  Plus,
+  Check,
   Minus,
-  Layers,
+  Plus,
 } from "lucide-react";
-import {
-  MarketingLayout,
-  PageHero,
-  Section,
-  FeatureCard,
-  CtaBanner,
-} from "../components/marketing";
+import { MarketingLayout, PageHero, Section, FeatureCard, CtaSection } from "../components/marketing";
 
-interface SolutionFaq {
-  q: string;
-  a: string;
-}
+const useCases = [
+  {
+    icon: Coffee,
+    badge: "Kasir & retail",
+    title: "Kasir & POS toko fisik",
+    body: "Tampilkan QR dengan nominal belanja di layar kedua atau cetak di struk. Begitu dibayar, layar kasir langsung berubah lunas.",
+  },
+  {
+    icon: ShoppingBag,
+    badge: "E-commerce",
+    title: "Toko online",
+    body: "Pasang popup checkout.js di websitemu. Pesanan otomatis diproses tanpa pembeli perlu mengunggah bukti transfer.",
+  },
+  {
+    icon: CalendarDays,
+    badge: "Booking",
+    title: "Reservasi & sewa lapangan",
+    body: "Kunci slot booking hanya setelah QR dibayar. Tagihan yang tidak dibayar kedaluwarsa sendiri, jadi slot tidak tertahan pemesan fiktif.",
+  },
+  {
+    icon: Ticket,
+    badge: "Event",
+    title: "Tiket event & seminar",
+    body: "Kirim e-tiket lewat email atau WhatsApp segera setelah webhook mengonfirmasi pembayaran.",
+  },
+  {
+    icon: Home,
+    badge: "Tagihan rutin",
+    title: "Iuran & tagihan bulanan",
+    body: "Bagikan link bayar untuk sewa kos, langganan internet, atau iuran komunitas. Nominalnya pas sehingga tidak tertukar antar penyewa.",
+  },
+  {
+    icon: Layers,
+    badge: "Platform",
+    title: "Platform multi-toko",
+    body: "Kelola banyak merchant dan aplikasi dalam satu organisasi. Transaksi tiap toko tercatat terpisah.",
+  },
+];
 
-const solutionFaqs: SolutionFaq[] = [
+const consoleFeatures = [
+  { icon: Layers, title: "Banyak merchant & aplikasi", body: "Hubungkan beberapa merchant ShopeePay dan buat aplikasi dengan API key serta webhook masing-masing." },
+  { icon: Sliders, title: "Mode test & Sandbox", body: "Simulasikan tagihan lunas atau kedaluwarsa dengan merchant Sandbox, tanpa uang sungguhan." },
+  { icon: Palette, title: "Tampilan checkout", body: "Atur warna aksen, tema terang/gelap, sudut kartu, dan opsi unduh QR di modal pembayaran." },
+  { icon: Users, title: "Peran tim", body: "Owner, Admin, Developer, dan Viewer, masing-masing dengan akses yang sesuai tugasnya." },
+  { icon: FileSpreadsheet, title: "Ekspor CSV", body: "Unduh riwayat tagihan dan status bayar ke CSV untuk pembukuan." },
+  { icon: Bell, title: "Peringatan email", body: "Owner dan Admin mendapat email saat sesi Shopee merchant terputus, supaya bisa segera disambungkan lagi." },
+];
+
+const comparison = [
+  { aspect: "Nominal", statis: "Diketik sendiri oleh pembeli", crave: "Terkunci di QR, nominal pas" },
+  { aspect: "Cek pembayaran", statis: "Buka HP toko, cek mutasi manual", crave: "Terdeteksi otomatis" },
+  { aspect: "Notifikasi ke sistem", statis: "Tidak ada, input manual", crave: "Webhook ke server-mu" },
+  { aspect: "Antrean kasir", statis: "Tertahan menunggu cek mutasi", crave: "Lanjut begitu status lunas" },
+  { aspect: "Bukti transfer palsu", statis: "Bergantung pada ketelitian kasir", crave: "Hanya mutasi masuk yang dihitung" },
+  { aspect: "Potongan Crave Pay", statis: "—", crave: "Rp0 per transaksi" },
+];
+
+const faqs = [
   {
-    q: "Apakah Crave Pay bisa digunakan untuk bisnis dengan banyak cabang?",
-    a: "Sangat bisa. Dalam satu organisasi Crave Pay, kamu dapat menghubungkan banyak merchant ShopeePay untuk masing-masing cabang, dan membuat aplikasi terpisah dengan API key serta konfigurasi webhook masing-masing.",
+    q: "Bisa dipakai untuk usaha dengan banyak cabang?",
+    a: "Bisa. Dalam satu organisasi kamu bisa menghubungkan beberapa merchant ShopeePay untuk tiap cabang, dan membuat aplikasi terpisah dengan API key serta webhook masing-masing.",
   },
   {
-    q: "Apakah uang pembayaran aman dan tidak ditahan oleh Crave Pay?",
-    a: "Sangat aman. Dana pembayaran pelanggan masuk langsung ke rekening saldo ShopeePay merchant tokomu. Crave Pay murni gateway perangkat lunak yang membaca mutasi untuk menandai status tagihan, tanpa pernah menampung atau menahan uangmu.",
+    q: "Apakah uangnya ditahan oleh Crave Pay?",
+    a: "Tidak. Pembayaran pelanggan masuk langsung ke saldo ShopeePay merchant tokomu. Crave Pay hanya membaca mutasi untuk menandai status tagihan.",
   },
   {
-    q: "Apakah pelanggan harus punya aplikasi ShopeePay untuk membayar?",
-    a: "Tidak harus. QRIS adalah standar nasional Bank Indonesia. Pelanggan dapat memindai dan membayar menggunakan aplikasi apa pun yang mendukung QRIS: GoPay, OVO, DANA, LinkAja, BCA Mobile, Livin' Mandiri, BRImo, BNI Mobile, Jenius, Blu, dan puluhan aplikasi perbankan lainnya.",
+    q: "Apakah pelanggan harus punya ShopeePay?",
+    a: "Tidak. QRIS adalah standar nasional, jadi pelanggan bisa bayar dari GoPay, OVO, DANA, LinkAja, atau mobile banking yang mendukung QRIS.",
   },
   {
-    q: "Bagaimana jika koneksi kasir terputus saat pelanggan sedang membayar?",
-    a: "Pengecekan mutasi dilakukan di server cloud Crave Pay secara otomatis setiap menit. Webhook akan tetap terkirim ke server-mu dan status tagihan tetap tercatat lunas di database, sehingga pesanan aman saat koneksi kasir kembali online.",
+    q: "Bagaimana kalau koneksi kasir putus saat pelanggan membayar?",
+    a: "Pengecekan mutasi berjalan di server Crave Pay, bukan di perangkat kasir. Status tagihan tetap tercatat lunas dan webhook tetap dikirim, jadi pesanan aman saat kasir kembali online.",
   },
   {
-    q: "Apakah ada biaya bulanan atau potongan per transaksi dari Crave Pay?",
-    a: "Crave Pay menerapkan Rp0 potongan per transaksi. Selama masa rilis ini layanan dapat digunakan secara gratis. Paket berlangganan bulanan tanpa potongan transaksi sedang disiapkan.",
+    q: "Ada biaya bulanan atau potongan per transaksi?",
+    a: "Tidak ada potongan per transaksi. Selama masa rilis awal layanan bisa dipakai gratis; paket berlangganan sedang disiapkan.",
   },
 ];
 
@@ -58,305 +103,111 @@ export default function SolutionsPage() {
   return (
     <MarketingLayout
       title="Solusi — Fungsi dan Kegunaan Crave Pay"
-      description="Satu gateway QRIS nominal pas untuk kasir POS, e-commerce, sistem booking, tiket event, penagihan manual, dan platform SaaS di Indonesia."
+      description="Satu gateway QRIS nominal pas untuk kasir POS, e-commerce, sistem booking, tiket event, penagihan manual, dan platform multi-toko di Indonesia."
     >
-      {/* 1. HERO */}
       <PageHero
-        eyebrow="Solusi Crave Pay"
+        eyebrow="Solusi"
         title={
           <>
-            Satu Gateway untuk Semua Tempat <br className="hidden sm:inline" />
-            Kamu Menerima QRIS
+            Satu gateway untuk semua <br className="hidden sm:inline" />
+            tempat kamu menerima QRIS
           </>
         }
-        subtitle="Dari kasir meja toko fisik, toko online, sistem pemesanan tiket, hingga platform multi-tenant. Otomatiskan penerimaan pembayaran tanpa pusing cek mutasi."
+        subtitle="Kasir toko, toko online, booking, tiket, sampai tagihan bulanan. Pembayaran tercatat otomatis tanpa cek mutasi manual."
         actions={[
-          { label: "Minta Akses Sekarang", to: "/minta-akses", primary: true },
-          { label: "Lihat Dokumentasi Teknis", to: "/dokumentasi", primary: false },
+          { label: "Minta Akses", to: "/minta-akses", primary: true },
+          { label: "Lihat Dokumentasi", to: "/dokumentasi" },
         ]}
       />
 
-      {/* 2. KASUS PENGGUNAAN (USE CASES) */}
-      <Section
-        eyebrow="Kasus Penggunaan"
-        title="Dirancang untuk Berbagai Model Bisnis"
-        description="Penerimaan QRIS nominal pas dapat diterapkan di berbagai skenario transaksi sehari-hari."
-        variant="white"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <FeatureCard
-            icon={Coffee}
-            iconBg="bg-[#FEF3C7]"
-            iconColor="text-[#D97706]"
-            badge="Kasir & Retail"
-            title="Kasir & POS Toko Fisik"
-            description="Tampilkan QRIS dengan nominal belanja di layar monitor kedua atau cetak di kertas struk kasir. Begitu pelanggan scan, layar kasir langsung berubah menjadi lunas otomatis tanpa antrean menumpuk."
-          />
-
-          <FeatureCard
-            icon={ShoppingBag}
-            iconBg="bg-[#E0E7FF]"
-            iconColor="text-[#2D3FE7]"
-            badge="E-Commerce"
-            title="Toko Online & Checkout Web"
-            description="Sematkan popup modal checkout.js di website tokomu. Pelanggan menyelesaikan transaksi dalam 10 detik, pesanan otomatis berstatus diproses tanpa perlu upload bukti transfer."
-          />
-
-          <FeatureCard
-            icon={CalendarDays}
-            iconBg="bg-[#DCFCE7]"
-            iconColor="text-[#16A34A]"
-            badge="Booking & Reservasi"
-            title="Sistem Reservasi & Lapangan"
-            description="Kunci slot waktu booking lapangan futsal, badminton, atau studio foto hanya setelah QR dibayar tepat waktu. Hindari pemesanan fiktif (ghost booking) dengan timer kedaluwarsa otomatis."
-          />
-
-          <FeatureCard
-            icon={Ticket}
-            iconBg="bg-[#F3E8FF]"
-            iconColor="text-[#8B5CF6]"
-            badge="Event & Hiburan"
-            title="Tiket Event & Seminar"
-            description="Terbitkan e-tiket via email atau WhatsApp secara instan detik itu juga saat tagihan QRIS lunas terkonfirmasi oleh webhook."
-          />
-
-          <FeatureCard
-            icon={Home}
-            iconBg="bg-[#FFE4E6]"
-            iconColor="text-[#E11D48]"
-            badge="Tagihan Rutin"
-            title="Invoice & Iuran Bulanan"
-            description="Kirimkan link pembayaran via WhatsApp untuk tagihan sewa kos, langganan internet, atau iuran komunitas dengan nominal pas yang tidak tertukar antar penyewa."
-          />
-
-          <FeatureCard
-            icon={Layers}
-            iconBg="bg-[#CFFAFE]"
-            iconColor="text-[#0891B2]"
-            badge="SaaS & Platform"
-            title="Platform SaaS Multi-Tenant"
-            description="Kelola banyak merchant dan banyak aplikasi dalam satu akun organisasi console. Setiap merchant toko klien memiliki identitas dan pencatatan transaksi terpisah."
-          />
+      {/* Kasus penggunaan */}
+      <Section eyebrow="Kasus penggunaan" title="Cocok untuk banyak model usaha" description="QRIS nominal pas bisa dipakai di hampir semua skenario transaksi sehari-hari.">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {useCases.map((u) => (
+            <FeatureCard key={u.title} icon={u.icon} badge={u.badge} title={u.title} description={u.body} />
+          ))}
         </div>
       </Section>
 
-      {/* 3. FITUR CONSOLE UNTUK PEMILIK USAHA */}
-      <Section
-        eyebrow="Console Bisnis"
-        title="Fitur Console Lengkap untuk Mengelola Pembayaran"
-        description="Kelola toko, tim, transaksi, dan integrasi dari satu dashboard yang mudah dipahami."
-        variant="muted"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#2D3FE7] flex items-center justify-center font-bold mb-4">
-              <Layers className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Banyak Merchant & Aplikasi</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Hubungkan beberapa akun ShopeePay merchant cabang dan buat aplikasi dengan kunci API serta URL webhook tersendiri.
-            </p>
-          </div>
-
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold mb-4">
-              <Sliders className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Mode Test & Sandbox</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Coba alur pembayaran dan simulasi tagihan lunas/kedaluwarsa menggunakan merchant Sandbox tanpa uang sungguhan.
-            </p>
-          </div>
-
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center font-bold mb-4">
-              <Palette className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Kustomisasi Checkout</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Sesuaikan warna aksen brand tokomu, tema terang/gelap, kelengkungan sudut kartu, dan opsi unduh QR di modal pembayaran.
-            </p>
-          </div>
-
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#F3E8FF] text-[#8B5CF6] flex items-center justify-center font-bold mb-4">
-              <Users className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Peran Tim Terstruktur</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Ajak anggota tim dengan hak akses presisi: Owner (penuh), Admin (kelola toko & anggota), Developer (kunci API & webhook), dan Viewer (lihat laporan).
-            </p>
-          </div>
-
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#E0E7FF] text-[#16325B] flex items-center justify-center font-bold mb-4">
-              <FileSpreadsheet className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Ekspor Transaksi CSV</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Unduh riwayat tagihan, status bayar, dan waktu transaksi ke format spreadsheet CSV untuk mempermudah pencatatan pembukuan.
-            </p>
-          </div>
-
-          <div className="rounded-[24px] bg-white border border-[#E2E8F0] p-7 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-[#FFE4E6] text-[#E11D48] flex items-center justify-center font-bold mb-4">
-              <Bell className="w-5 h-5" />
-            </div>
-            <h4 className="text-[17px] font-bold text-[#0F172A]">Peringatan Email Otomatis</h4>
-            <p className="text-[13px] text-[#64748B] mt-2 leading-relaxed">
-              Notifikasi email langsung dikirimkan ke Owner dan Admin jika sesi Shopee merchant terputus sehingga bisa segera dihubungkan kembali.
-            </p>
-          </div>
+      {/* Fitur console */}
+      <Section variant="navy" eyebrow="Console" title="Semua diatur dari satu dashboard" description="Kelola toko, tim, transaksi, dan integrasi di satu tempat.">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {consoleFeatures.map((f) => (
+            <FeatureCard key={f.title} tone="navy" icon={f.icon} title={f.title} description={f.body} />
+          ))}
         </div>
       </Section>
 
-      {/* 4. PERBANDINGAN: QRIS STATIS VS CRAVE PAY */}
-      <Section
-        eyebrow="Tabel Perbandingan"
-        title="QRIS Statis Biasa vs Crave Pay"
-        description="Perbandingan komprehensif antara metode stiker QRIS konvensional dengan gateway Crave Pay."
-        variant="white"
-      >
-        <div className="overflow-x-auto rounded-[24px] border border-[#E2E8F0] shadow-sm">
+      {/* Perbandingan */}
+      <Section eyebrow="Perbandingan" title="QRIS statis vs Crave Pay" description="Perbedaan sehari-hari antara stiker QRIS biasa dan gateway Crave Pay.">
+        <div className="overflow-x-auto rounded-[24px] bg-white border border-gray-100 shadow-[0_14px_45px_rgba(0,0,0,0.055)]">
           <table className="w-full text-left border-collapse min-w-[620px]">
             <thead>
-              <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[13px] text-[#64748B]">
-                <th className="py-4.5 px-6 font-semibold w-1/3">Aspek Operasional</th>
-                <th className="py-4.5 px-6 font-semibold w-1/3 text-red-700 bg-red-50/40">
-                  QRIS Statis Konvensional
-                </th>
-                <th className="py-4.5 px-6 font-semibold w-1/3 text-[#16325B] bg-blue-50/50">
-                  Crave Pay Gateway
-                </th>
+              <tr className="text-[12.5px]">
+                <th className="py-4 px-6 font-medium text-[#8A93A6] w-[28%]">Aspek</th>
+                <th className="py-4 px-6 font-medium text-[#8A93A6] w-[36%]">QRIS statis</th>
+                <th className="py-4 px-6 font-semibold text-white bg-[#16325B] w-[36%]">Crave Pay</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-[13.5px]">
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Input Nominal</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">
-                  <span className="inline-flex items-center gap-1.5 text-red-600 font-medium">
-                    <X className="w-4 h-4 shrink-0" />
-                    Pelanggan ketik sendiri (sering salah)
-                  </span>
-                </td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-medium">
-                  <span className="inline-flex items-center gap-1.5 text-[#16A34A]">
-                    <Check className="w-4 h-4 shrink-0 font-bold" />
-                    Terkunci otomatis di QR (nominal pas)
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Verifikasi Pembayaran</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">
-                  <span className="inline-flex items-center gap-1.5 text-red-600 font-medium">
-                    <X className="w-4 h-4 shrink-0" />
-                    Buka HP toko cek mutasi per transaksi
-                  </span>
-                </td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-medium">
-                  <span className="inline-flex items-center gap-1.5 text-[#16A34A]">
-                    <Check className="w-4 h-4 shrink-0 font-bold" />
-                    Otomatis terdeteksi dalam hitungan detik
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Notifikasi ke Sistem / Web</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">
-                  <span className="inline-flex items-center gap-1.5 text-red-600 font-medium">
-                    <X className="w-4 h-4 shrink-0" />
-                    Tidak ada (wajib input kasir manual)
-                  </span>
-                </td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-medium">
-                  <span className="inline-flex items-center gap-1.5 text-[#16A34A]">
-                    <Check className="w-4 h-4 shrink-0 font-bold" />
-                    Webhook instan ke server tokomu
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Waktu Antrean Kasir</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">
-                  <span className="text-red-600 font-medium">Lama (1–2 menit per orang)</span>
-                </td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-medium">
-                  <span className="text-[#16A34A]">Sangat cepat (hanya beberapa detik)</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Risiko Penipuan Screenshot</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">
-                  <span className="text-red-600 font-medium">Tinggi (rawan bukti transfer palsu)</span>
-                </td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-medium">
-                  <span className="text-[#16A34A]">Nol (sistem hanya percaya mutasi valid)</span>
-                </td>
-              </tr>
-              <tr>
-                <td className="py-4 px-6 font-semibold text-[#0F172A]">Potongan Crave Pay</td>
-                <td className="py-4 px-6 text-[#64748B] bg-red-50/20">-</td>
-                <td className="py-4 px-6 text-[#0F172A] bg-blue-50/30 font-bold text-[#16325B]">
-                  Rp0 per transaksi
-                </td>
-              </tr>
+            <tbody className="text-[13.5px]">
+              {comparison.map((row, i) => {
+                const last = i === comparison.length - 1;
+                return (
+                  <tr key={row.aspect} className="border-t border-gray-100">
+                    <td className="py-4 px-6 font-medium text-[#0F172A]">{row.aspect}</td>
+                    <td className="py-4 px-6 text-[#667085]">{row.statis}</td>
+                    <td className={`py-4 px-6 bg-[#F1F6FF] text-[#16325B] ${last ? "font-semibold" : "font-medium"}`}>
+                      <span className="inline-flex items-start gap-2">
+                        <Check className="w-4 h-4 shrink-0 mt-0.5 text-[#2D5AA0]" strokeWidth={2.5} />
+                        {row.crave}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </Section>
 
-      {/* 5. FAQ KHUSUS SOLUSI */}
-      <Section
-        eyebrow="Tanya Jawab Solusi"
-        title="Pertanyaan yang Sering Diajukan"
-        description="Informasi penting mengenai penerapan Crave Pay untuk berbagai jenis usaha."
-        variant="muted"
-      >
-        <div className="max-w-3xl mx-auto space-y-3.5">
-          {solutionFaqs.map((faq, index) => {
+      {/* FAQ */}
+      <Section variant="muted" align="center" eyebrow="FAQ" title="Pertanyaan seputar penggunaan">
+        <div className="max-w-3xl mx-auto space-y-3">
+          {faqs.map((faq, index) => {
             const isOpen = openFaq === index;
             return (
               <div
                 key={faq.q}
-                className={`rounded-2xl border transition-all duration-200 ${
-                  isOpen
-                    ? "bg-white border-slate-200 shadow-sm"
-                    : "bg-white/80 border-[#E2E8F0] hover:border-slate-300"
-                }`}
+                className={`rounded-2xl border bg-white transition-all duration-200 ${isOpen ? "border-gray-200 shadow-[0_8px_30px_rgba(0,0,0,0.04)]" : "border-gray-100"}`}
               >
                 <button
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : index)}
                   aria-expanded={isOpen}
-                  className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  className="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
                 >
-                  <span className="text-[15px] font-semibold text-[#0F172A]">{faq.q}</span>
-                  <span className="w-7 h-7 rounded-full bg-[#F1F5F9] text-[#16325B] flex items-center justify-center shrink-0">
-                    {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                  <span className="text-[14px] font-semibold text-[#0F172A]">{faq.q}</span>
+                  <span
+                    className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                      isOpen ? "bg-[#8EC5FF] text-[#16325B]" : "bg-[#F1F4FA] text-[#16325B]"
+                    }`}
+                  >
+                    {isOpen ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                   </span>
                 </button>
-                {isOpen && (
-                  <div className="px-6 pb-5 text-[13.5px] text-[#475569] leading-relaxed border-t border-slate-100 pt-3">
-                    {faq.a}
-                  </div>
-                )}
+                {isOpen && <div className="px-5 sm:px-6 pb-5 -mt-1 text-[12.5px] sm:text-[13px] text-[#667085] leading-[1.7]">{faq.a}</div>}
               </div>
             );
           })}
         </div>
       </Section>
 
-      {/* 6. CTA BANNER */}
-      <div className="max-w-[1160px] mx-auto px-6 sm:px-10 pb-20 lg:pb-24">
-        <CtaBanner
-          eyebrow="Tingkatkan Bisnismu"
-          title="Solusi QRIS Tepat untuk Usahamu"
-          description="Dapatkan akses console Crave Pay dan mulailah menerima pembayaran otomatis tanpa biaya transaksi."
-          primaryAction={{ label: "Minta Akses Sekarang", to: "/minta-akses" }}
-          secondaryAction={{ label: "Buka Dokumentasi Developer", to: "/dokumentasi" }}
-        />
-      </div>
+      <CtaSection
+        title="Mulai terima QRIS otomatis"
+        description="Dapatkan akses console Crave Pay dan terima pembayaran tanpa potongan per transaksi."
+        primaryAction={{ label: "Minta Akses", to: "/minta-akses" }}
+        secondaryAction={{ label: "Dokumentasi Developer", to: "/dokumentasi" }}
+      />
     </MarketingLayout>
   );
 }

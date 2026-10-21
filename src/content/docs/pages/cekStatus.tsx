@@ -15,7 +15,7 @@ export const CekStatusDoc = () => {
       </div>
 
       <div className="flex items-center gap-2.5 font-mono text-[14px] bg-[#0F172A] text-white p-3.5 rounded-xl">
-        <span className="px-2 py-0.5 rounded bg-[#2563EB] text-white font-bold text-[11px]">GET</span>
+        <span className="px-2 py-0.5 rounded bg-[#8EC5FF] text-[#16325B] font-bold text-[11px]">GET</span>
         <span className="text-[#8EC5FF]">{GATEWAY_API}/invoices/:id</span>
       </div>
 
@@ -97,17 +97,17 @@ $invoice = json_decode($response, true);
         Field Warning Saat Status Pending
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Jika tagihan masih berstatus <code className="font-mono text-[12.5px] font-bold text-amber-700 bg-amber-50 px-1 py-0.5 rounded">pending</code> dan gateway sedang mengalami kendala sinkronisasi dengan mutasi Shopee, respons tetap mengembalikan HTTP 200 dengan tambahan field <code className="font-mono font-bold text-[#D97706]">warning</code>:
+        Jika tagihan masih berstatus <code className="font-mono text-[12.5px] font-bold text-[#475569] bg-[#F1F4FA] px-1 py-0.5 rounded">pending</code> dan gateway sedang mengalami kendala sinkronisasi dengan mutasi Shopee, respons tetap mengembalikan HTTP 200 dengan tambahan field <code className="font-mono font-bold text-[#16325B]">warning</code>:
       </p>
       <ul className="list-disc pl-6 space-y-1.5 text-[14px] text-[#475569]">
         <li>
-          <code className="font-mono font-bold text-[#D97706]">MERCHANT_DISCONNECTED</code>: Akun ShopeePay merchant tidak terhubung.
+          <code className="font-mono font-bold text-[#16325B]">MERCHANT_DISCONNECTED</code>: Akun ShopeePay merchant tidak terhubung.
         </li>
         <li>
-          <code className="font-mono font-bold text-[#D97706]">SHOPEE_UNAVAILABLE</code>: Layanan Shopee Partner sedang dalam pemeliharaan atau tidak dapat dijangkau.
+          <code className="font-mono font-bold text-[#16325B]">SHOPEE_UNAVAILABLE</code>: Layanan Shopee Partner sedang dalam pemeliharaan atau tidak dapat dijangkau.
         </li>
         <li>
-          <code className="font-mono font-bold text-[#D97706]">SESSION_INVALID</code>: Sesi login toko di Shopee habis dan membutuhkan login OTP ulang di console.
+          <code className="font-mono font-bold text-[#16325B]">SESSION_INVALID</code>: Sesi login toko di Shopee habis dan membutuhkan login OTP ulang di console.
         </li>
       </ul>
       <p className="text-[14px] text-[#64748B] mt-2">
@@ -118,7 +118,7 @@ $invoice = json_decode($response, true);
         Praktik Terbaik Polling
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Meskipun Crave Pay menyediakan webhook, aplikasi frontend atau kasir desktop dapat melakukan polling status secara berkala (misalnya setiap 3 hingga 5 detik). Hentikan polling segera setelah status tagihan berubah menjadi <code className="font-mono text-[#16A34A] font-bold">paid</code> atau <code className="font-mono text-slate-500 font-bold">expired</code>.
+        Meskipun Crave Pay menyediakan webhook, aplikasi frontend atau kasir desktop dapat melakukan polling status secara berkala (misalnya setiap 3 hingga 5 detik). Hentikan polling segera setelah status tagihan berubah menjadi <code className="font-mono text-[#16325B] font-bold">paid</code> atau <code className="font-mono text-slate-500 font-bold">expired</code>.
       </p>
     </div>
   );

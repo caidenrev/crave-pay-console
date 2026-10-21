@@ -19,7 +19,7 @@ export const ModeTestDoc = () => {
         Karakteristik Mode Test
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Saat kamu menggunakan secret key dengan awalan <code className="font-mono text-[#2D3FE7] font-bold">pgk_test_</code>, gateway Crave Pay beroperasi dalam lingkungan pengujian:
+        Saat kamu menggunakan secret key dengan awalan <code className="font-mono text-[#2D5AA0] font-bold">pgk_test_</code>, gateway Crave Pay beroperasi dalam lingkungan pengujian:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-[14px] text-[#475569]">
         <li>
@@ -51,7 +51,7 @@ export const ModeTestDoc = () => {
       </p>
 
       <div className="flex items-center gap-2.5 font-mono text-[14px] bg-[#0F172A] text-white p-3.5 rounded-xl my-3">
-        <span className="px-2 py-0.5 rounded bg-[#16A34A] text-white font-bold text-[11px]">POST</span>
+        <span className="px-2 py-0.5 rounded bg-[#16325B] text-white font-bold text-[11px]">POST</span>
         <span className="text-[#8EC5FF]">{GATEWAY_API}/invoices/:id/simulate</span>
       </div>
 
@@ -69,11 +69,11 @@ export const ModeTestDoc = () => {
         Parameter body request:
       </p>
       <ul className="list-disc pl-6 space-y-1.5 text-[14px] text-[#475569]">
-        <li><code className="font-mono font-bold text-[#0F172A]">status</code>: <code className="font-mono text-[#16A34A] font-bold">"paid"</code> (bawaan) atau <code className="font-mono text-slate-500 font-bold">"expired"</code>.</li>
+        <li><code className="font-mono font-bold text-[#0F172A]">status</code>: <code className="font-mono text-[#16325B] font-bold">"paid"</code> (bawaan) atau <code className="font-mono text-slate-500 font-bold">"expired"</code>.</li>
       </ul>
 
       <p className="text-[14px] text-[#475569] mt-3">
-        Hasil pelunasan simulasi akan mencatat <code className="font-mono text-[12px]">transaction_id</code> yang diawali kata <code className="font-mono text-[12px] font-bold text-[#2D3FE7]">TEST</code> dan tipe pembayaran <code className="font-mono text-[12px]">payment_type: "SIMULATED"</code>.
+        Hasil pelunasan simulasi akan mencatat <code className="font-mono text-[12px]">transaction_id</code> yang diawali kata <code className="font-mono text-[12px] font-bold text-[#2D5AA0]">TEST</code> dan tipe pembayaran <code className="font-mono text-[12px]">payment_type: "SIMULATED"</code>.
       </p>
 
       <DocsCallout type="peringatan" title="Penolakan pada Mode Live">

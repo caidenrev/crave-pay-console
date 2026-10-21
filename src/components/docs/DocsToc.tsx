@@ -66,7 +66,7 @@ export const DocsToc: React.FC<DocsTocProps> = ({ headings, className = "" }) =>
                 }}
                 className={`block py-0.5 transition-colors ${
                   isActive
-                    ? "text-[#2D3FE7] font-bold -ml-[13px] pl-2.5 border-l-2 border-[#2D3FE7]"
+                    ? "text-[#2D5AA0] font-bold -ml-[13px] pl-2.5 border-l-2 border-[#16325B]"
                     : "text-slate-500 hover:text-[#0F172A]"
                 }`}
               >

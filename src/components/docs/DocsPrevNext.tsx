@@ -20,13 +20,13 @@ export const DocsPrevNext: React.FC<DocsPrevNextProps> = ({ prev, next }) => {
       {prev ? (
         <Link
           to={`/dokumentasi/${prev.slug}`}
-          className="rounded-2xl border border-[#E2E8F0] hover:border-[#2D3FE7] p-5 transition-all group bg-white shadow-sm flex flex-col justify-between"
+          className="rounded-2xl border border-[#E2E8F0] hover:border-[#8EC5FF] p-5 transition-all group bg-white shadow-sm flex flex-col justify-between"
         >
-          <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#64748B] group-hover:text-[#2D3FE7] transition-colors mb-1.5">
+          <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#64748B] group-hover:text-[#2D5AA0] transition-colors mb-1.5">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Sebelumnya</span>
           </div>
-          <div className="text-[15px] font-bold text-[#0F172A] group-hover:text-[#2D3FE7] transition-colors">
+          <div className="text-[15px] font-bold text-[#0F172A] group-hover:text-[#2D5AA0] transition-colors">
             {prev.title}
           </div>
         </Link>
@@ -37,13 +37,13 @@ export const DocsPrevNext: React.FC<DocsPrevNextProps> = ({ prev, next }) => {
       {next && (
         <Link
           to={`/dokumentasi/${next.slug}`}
-          className="rounded-2xl border border-[#E2E8F0] hover:border-[#2D3FE7] p-5 transition-all group bg-white shadow-sm flex flex-col justify-between items-end text-right sm:col-start-2"
+          className="rounded-2xl border border-[#E2E8F0] hover:border-[#8EC5FF] p-5 transition-all group bg-white shadow-sm flex flex-col justify-between items-end text-right sm:col-start-2"
         >
-          <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#64748B] group-hover:text-[#2D3FE7] transition-colors mb-1.5">
+          <div className="flex items-center gap-1.5 text-[12px] font-bold text-[#64748B] group-hover:text-[#2D5AA0] transition-colors mb-1.5">
             <span>Berikutnya</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
-          <div className="text-[15px] font-bold text-[#0F172A] group-hover:text-[#2D3FE7] transition-colors">
+          <div className="text-[15px] font-bold text-[#0F172A] group-hover:text-[#2D5AA0] transition-colors">
             {next.title}
           </div>
         </Link>

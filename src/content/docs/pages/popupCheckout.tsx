@@ -22,7 +22,7 @@ export const PopupCheckoutDoc = () => {
         <li>Browser mengirim request ke server backend-mu sendiri (misal <code className="font-mono text-[12.5px]">/api/checkout</code>).</li>
         <li>Server backend membuat tagihan ke Crave Pay dengan secret key (<code className="font-mono text-[12.5px]">POST /invoices</code>) dan menerima <code className="font-mono text-[12.5px]">token</code> checkout (<code className="font-mono text-[12.5px]">ctk_...</code>).</li>
         <li>Server mengembalikan nilai <code className="font-mono text-[12.5px]">token</code> tersebut ke browser.</li>
-        <li>Browser memanggil <code className="font-mono text-[12.5px] font-bold text-[#2D3FE7]">CravePay.open(token, &#123; ... &#125;)</code> untuk menampilkan popup.</li>
+        <li>Browser memanggil <code className="font-mono text-[12.5px] font-bold text-[#2D5AA0]">CravePay.open(token, &#123; ... &#125;)</code> untuk menampilkan popup.</li>
       </ol>
 
       <DocsHeading id="memuat-script" level={2}>

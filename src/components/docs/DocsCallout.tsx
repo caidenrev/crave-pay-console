@@ -12,13 +12,13 @@ export interface DocsCalloutProps {
 
 const CALLOUT_STYLES = {
   info: {
-    bg: "bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]",
+    bg: "bg-[#F1F6FF] border-[#D9E8FF] text-[#16325B]",
     icon: Info,
-    iconColor: "text-[#2563EB]",
+    iconColor: "text-[#2D5AA0]",
     defaultTitle: "Informasi",
   },
   peringatan: {
-    bg: "bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]",
+    bg: "bg-[#FFFBF2] border-[#F3E2B8] text-[#7A5A12]",
     icon: AlertTriangle,
     iconColor: "text-[#D97706]",
     defaultTitle: "Peringatan",

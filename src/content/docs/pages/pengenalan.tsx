@@ -34,7 +34,7 @@ export const PengenalanDoc = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
         <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
           <div className="flex items-center gap-2 font-bold text-[#0F172A] text-[15px] mb-1.5">
-            <CheckCircle2 className="w-4.5 h-4.5 text-[#16A34A]" />
+            <CheckCircle2 className="w-4.5 h-4.5 text-[#16325B]" />
             <span>Nominal Pas & Anti Salah Ketik</span>
           </div>
           <p className="text-[13px] text-[#64748B] leading-relaxed">
@@ -44,7 +44,7 @@ export const PengenalanDoc = () => {
 
         <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
           <div className="flex items-center gap-2 font-bold text-[#0F172A] text-[15px] mb-1.5">
-            <Zap className="w-4.5 h-4.5 text-[#2D3FE7]" />
+            <Zap className="w-4.5 h-4.5 text-[#2D5AA0]" />
             <span>Konfirmasi Lunas Real-Time</span>
           </div>
           <p className="text-[13px] text-[#64748B] leading-relaxed">
@@ -64,7 +64,7 @@ export const PengenalanDoc = () => {
 
         <div className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
           <div className="flex items-center gap-2 font-bold text-[#0F172A] text-[15px] mb-1.5">
-            <CheckCircle2 className="w-4.5 h-4.5 text-[#D97706]" />
+            <CheckCircle2 className="w-4.5 h-4.5 text-[#16325B]" />
             <span>Mode Sandbox Gratis</span>
           </div>
           <p className="text-[13px] text-[#64748B] leading-relaxed">
@@ -81,10 +81,10 @@ export const PengenalanDoc = () => {
       </p>
       <ol className="list-decimal pl-6 space-y-2 text-[14px] text-[#475569] leading-relaxed">
         <li>
-          <strong>Buat Tagihan:</strong> Server backend memanggil <code className="font-mono text-[12.5px] text-[#2D3FE7] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code> menggunakan secret key untuk mendapatkan QR code dan token pembayaran.
+          <strong>Buat Tagihan:</strong> Server backend memanggil <code className="font-mono text-[12.5px] text-[#2D5AA0] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code> menggunakan secret key untuk mendapatkan QR code dan token pembayaran.
         </li>
         <li>
-          <strong>Terima Notifikasi:</strong> Server backend menerima webhook <code className="font-mono text-[12.5px] text-[#16A34A] bg-slate-100 px-1 py-0.5 rounded">invoice.paid</code> saat pembeli berhasil melakukan pembayaran.
+          <strong>Terima Notifikasi:</strong> Server backend menerima webhook <code className="font-mono text-[12.5px] text-[#16325B] bg-slate-100 px-1 py-0.5 rounded">invoice.paid</code> saat pembeli berhasil melakukan pembayaran.
         </li>
       </ol>
 
@@ -109,11 +109,11 @@ export const PengenalanDoc = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <Link
           to="/dokumentasi/mulai-cepat"
-          className="p-5 rounded-2xl border border-[#E2E8F0] hover:border-[#2D3FE7] transition-all bg-white group shadow-sm flex flex-col justify-between"
+          className="p-5 rounded-2xl border border-[#E2E8F0] hover:border-[#8EC5FF] transition-all bg-white group shadow-sm flex flex-col justify-between"
         >
           <div>
-            <div className="text-[11px] font-bold text-[#2D3FE7] uppercase tracking-wider mb-1">Panduan</div>
-            <h4 className="text-[16px] font-bold text-[#0F172A] group-hover:text-[#2D3FE7] transition-colors">
+            <div className="text-[11px] font-bold text-[#2D5AA0] uppercase tracking-wider mb-1">Panduan</div>
+            <h4 className="text-[16px] font-bold text-[#0F172A] group-hover:text-[#2D5AA0] transition-colors">
               Mulai Cepat 5 Menit →
             </h4>
             <p className="text-[12.5px] text-[#64748B] mt-1.5">
@@ -124,7 +124,7 @@ export const PengenalanDoc = () => {
 
         <Link
           to="/dokumentasi/konsep"
-          className="p-5 rounded-2xl border border-[#E2E8F0] hover:border-[#2D3FE7] transition-all bg-white group shadow-sm flex flex-col justify-between"
+          className="p-5 rounded-2xl border border-[#E2E8F0] hover:border-[#8EC5FF] transition-all bg-white group shadow-sm flex flex-col justify-between"
         >
           <div>
             <div className="text-[11px] font-bold text-[#16325B] uppercase tracking-wider mb-1">Fondasi</div>

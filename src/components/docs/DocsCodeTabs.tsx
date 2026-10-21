@@ -81,7 +81,7 @@ export const DocsCodeTabs: React.FC<DocsCodeTabsProps> = ({
 
       {/* Code body */}
       <div className="relative">
-        <pre className="p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-[#E2E8F0] overflow-x-auto whitespace-pre selection:bg-[#2D3FE7] selection:text-white">
+        <pre className="p-4 sm:p-5 text-[12.5px] font-mono leading-relaxed text-[#E2E8F0] overflow-x-auto whitespace-pre selection:bg-[#2D5AA0] selection:text-white">
           <code>{current.code}</code>
         </pre>
       </div>

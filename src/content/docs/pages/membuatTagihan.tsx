@@ -15,7 +15,7 @@ export const MembuatTagihanDoc = () => {
       </div>
 
       <div className="flex items-center gap-2.5 font-mono text-[14px] bg-[#0F172A] text-white p-3.5 rounded-xl">
-        <span className="px-2 py-0.5 rounded bg-[#16A34A] text-white font-bold text-[11px]">POST</span>
+        <span className="px-2 py-0.5 rounded bg-[#16325B] text-white font-bold text-[11px]">POST</span>
         <span className="text-[#8EC5FF]">{GATEWAY_API}/invoices</span>
       </div>
 
@@ -34,7 +34,7 @@ export const MembuatTagihanDoc = () => {
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
               <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">Authorization</td>
-              <td className="py-3 px-4 font-mono text-[#2D3FE7]">Bearer &lt;secret_key&gt;</td>
+              <td className="py-3 px-4 font-mono text-[#2D5AA0]">Bearer &lt;secret_key&gt;</td>
               <td className="py-3 px-4">Secret key live (pgk_) atau test (pgk_test_)</td>
             </tr>
             <tr>
@@ -63,13 +63,13 @@ export const MembuatTagihanDoc = () => {
             <tr>
               <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">order_id</td>
               <td className="py-3 px-4 font-mono text-slate-500">string</td>
-              <td className="py-3 px-4 font-bold text-[#2D3FE7]">Ya</td>
+              <td className="py-3 px-4 font-bold text-[#2D5AA0]">Ya</td>
               <td className="py-3 px-4">1–100 karakter. Nomor pesanan unik dari database aplikasimu.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-mono font-bold text-[#0F172A]">amount</td>
               <td className="py-3 px-4 font-mono text-slate-500">integer</td>
-              <td className="py-3 px-4 font-bold text-[#2D3FE7]">Ya</td>
+              <td className="py-3 px-4 font-bold text-[#2D5AA0]">Ya</td>
               <td className="py-3 px-4">Nominal dalam Rupiah (Rp1 hingga Rp100.000.000). Tanpa desimal.</td>
             </tr>
             <tr>
@@ -199,13 +199,13 @@ $invoice = json_decode($result, true);
       </DocsHeading>
       <ul className="list-disc pl-6 space-y-1.5 text-[14px] text-[#475569]">
         <li>
-          <code className="font-mono font-bold text-red-600">503 MERCHANT_DISCONNECTED</code>: Merchant ShopeePay tokomu sedang terputus atau sesi login OTP habis. Masuk ke console untuk login ulang.
+          <code className="font-mono font-bold text-[#16325B]">503 MERCHANT_DISCONNECTED</code>: Merchant ShopeePay tokomu sedang terputus atau sesi login OTP habis. Masuk ke console untuk login ulang.
         </li>
         <li>
-          <code className="font-mono font-bold text-red-600">503 QRIS_NOT_SET</code>: QRIS statis tokomu belum diatur di menu Merchant console.
+          <code className="font-mono font-bold text-[#16325B]">503 QRIS_NOT_SET</code>: QRIS statis tokomu belum diatur di menu Merchant console.
         </li>
         <li>
-          <code className="font-mono font-bold text-red-600">409 ORDER_EXISTS</code>: Nomor pesanan <code className="font-mono">order_id</code> sudah pernah dibuat dengan nominal berbeda.
+          <code className="font-mono font-bold text-[#16325B]">409 ORDER_EXISTS</code>: Nomor pesanan <code className="font-mono">order_id</code> sudah pernah dibuat dengan nominal berbeda.
         </li>
       </ul>
     </div>
