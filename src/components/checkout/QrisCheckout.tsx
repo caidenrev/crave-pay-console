@@ -161,6 +161,8 @@ export function QrisCheckout({
   onDone,
   retryLabel = "Buat QR baru",
   checking = false,
+  variant = "auto",
+  contained = false,
 }: {
   theme: CheckoutTheme;
   invoice: CheckoutInvoice;
@@ -174,6 +176,13 @@ export function QrisCheckout({
   retryLabel?: string;
   /** Sedang mengecek status ke gateway. */
   checking?: boolean;
+  /**
+   * auto  = layar penuh di ponsel, kartu di tengah mulai tablet (sm) ke atas;
+   * sheet = selalu layar penuh; card = selalu kartu (dipakai pratinjau dashboard).
+   */
+  variant?: CheckoutVariant;
+  /** Di dalam bingkai pratinjau: tinggi mengikuti bingkai, bukan layar. */
+  contained?: boolean;
 }) {
   const pal = PALETTE[theme.appearance];
   const dark = theme.appearance === "dark";
@@ -219,14 +228,28 @@ export function QrisCheckout({
     window.setTimeout(() => setShareNote(null), 2500);
   };
 
-  const shell = (children: React.ReactNode) => (
+  const full = contained ? "min-h-full" : "min-h-[100dvh]";
+  const shellCls = {
+    sheet: `w-full ${full}`,
+    card: "w-full max-w-[420px] lg:max-w-[440px] max-h-[calc(100dvh-2rem)] overflow-y-auto border rounded-[var(--ck-r)] shadow-[0_24px_60px_rgba(15,23,42,0.18)]",
+    auto: `w-full ${full} sm:min-h-0 sm:max-w-[420px] lg:max-w-[440px] sm:max-h-[calc(100dvh-2rem)] sm:overflow-y-auto sm:border sm:rounded-[var(--ck-r)] sm:shadow-[0_24px_60px_rgba(15,23,42,0.18)]`,
+  }[variant];
+  /** Bilah tombol utama yang menempel di bawah (layar penuh: di atas home bar ponsel). */
+  const stickyCls = `sticky bottom-0 z-10 border-t ${variant === "card" ? "" : "pb-[max(0px,env(safe-area-inset-bottom))]"}`;
+
+  const shell = (children: React.ReactNode, bar?: React.ReactNode) => (
     <div
-      className="w-full max-w-[380px] overflow-hidden border shadow-[0_24px_60px_rgba(15,23,42,0.18)] animate-fade-in"
-      style={{ borderRadius: radius.card, background: pal.bg, color: pal.text, borderColor: pal.border, fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      className={`${shellCls} flex flex-col animate-fade-in`}
+      style={{ ["--ck-r" as string]: radius.card, background: pal.bg, color: pal.text, borderColor: pal.border, fontFamily: "'Plus Jakarta Sans', sans-serif" }}
       role="dialog"
       aria-label={`Pembayaran ${theme.displayName}`}
     >
-      {children}
+      <div className="flex-1">{children}</div>
+      {bar && (
+        <div className={stickyCls} style={{ background: pal.bg, borderColor: pal.border }}>
+          {bar}
+        </div>
+      )}
       <div className="px-5 py-3 border-t flex items-center justify-center gap-1.5 text-[11px]" style={{ borderColor: pal.border, color: pal.muted }}>
         <ShieldCheck className="w-3.5 h-3.5" />
         Diproses aman oleh <b className="font-bold">Crave Pay</b>
@@ -332,21 +355,20 @@ export function QrisCheckout({
           </div>
           <div className="space-y-2">{WALLETS.map((w) => row(w.id, w.name, "Scan QRIS dari aplikasi"))}</div>
         </div>
-
-        <div className="px-5 py-4 border-t flex items-center justify-between gap-4" style={{ borderColor: pal.border }}>
-          <div>
-            <div className="text-[11.5px]" style={{ color: pal.muted }}>
-              Total
-            </div>
-            <div className="text-[16px] font-extrabold tabular-nums">{rupiah(invoice.amount)}</div>
-          </div>
-          <div className="w-[150px]">
-            <BrandButton theme={theme} onClick={() => setStep("qris")}>
-              Lanjutkan
-            </BrandButton>
-          </div>
-        </div>
       </>,
+      <div className="px-5 py-4 flex items-center justify-between gap-4">
+        <div>
+          <div className="text-[11.5px]" style={{ color: pal.muted }}>
+            Total
+          </div>
+          <div className="text-[16px] font-extrabold tabular-nums">{rupiah(invoice.amount)}</div>
+        </div>
+        <div className="w-[160px]">
+          <BrandButton theme={theme} onClick={() => setStep("qris")}>
+            Lanjutkan
+          </BrandButton>
+        </div>
+      </div>,
     );
   }
 
@@ -441,10 +463,7 @@ export function QrisCheckout({
         </div>
       </div>
 
-      <div className="px-5 pt-4 pb-4 space-y-2">
-        <BrandButton theme={theme} onClick={checking ? undefined : onCheck} disabled={checking}>
-          {checking ? "Mengecek pembayaran…" : "Saya sudah bayar, cek status"}
-        </BrandButton>
+      <div className="px-5 pt-3 pb-4 space-y-2">
         <button type="button" onClick={() => setHowTo((v) => !v)} className="w-full py-1.5 text-[12.5px] font-bold cursor-pointer hover:underline" style={{ color: dark ? "#93C5FD" : theme.brandColor }} aria-expanded={howTo}>
           {howTo ? "Tutup cara bayar" : "Lihat cara bayar"}
         </button>
@@ -466,15 +485,27 @@ export function QrisCheckout({
       {/* sumber gambar untuk tombol Unduh (tidak tampil) */}
       <QRCodeCanvas ref={canvasRef} value={invoice.qrString} size={720} level="M" marginSize={4} bgColor="#FFFFFF" fgColor="#0F172A" style={{ display: "none" }} />
     </>,
+    <div className="px-5 py-3.5">
+      <BrandButton theme={theme} onClick={checking ? undefined : onCheck} disabled={checking}>
+        {checking ? "Mengecek pembayaran…" : "Saya sudah bayar, cek status"}
+      </BrandButton>
+    </div>,
   );
 }
 
-/** Latar gelap di belakang popup. `contained` = di dalam bingkai pratinjau, bukan seluruh layar. */
-export function CheckoutOverlay({ contained, children }: { contained?: boolean; children: React.ReactNode }) {
+export type CheckoutVariant = "auto" | "sheet" | "card";
+
+/**
+ * Latar gelap di belakang popup. `contained` = di dalam bingkai pratinjau, bukan
+ * seluruh layar. Di ponsel (auto/sheet) kartu memenuhi layar tanpa jarak.
+ */
+export function CheckoutOverlay({ contained, variant = "auto", children }: { contained?: boolean; variant?: CheckoutVariant; children: React.ReactNode }) {
+  const pad = { auto: "p-0 sm:p-4", sheet: "p-0", card: "p-4" }[variant];
+  const inner = { auto: "w-full min-h-full sm:min-h-0 sm:m-auto", sheet: "w-full min-h-full", card: "w-full m-auto" }[variant];
   return (
-    <div className={`${contained ? "absolute" : "fixed"} inset-0 z-40 bg-[#0F172A]/45 backdrop-blur-[2px] flex p-4 overflow-y-auto`}>
+    <div className={`${contained ? "absolute" : "fixed"} inset-0 z-40 bg-[#0F172A]/45 backdrop-blur-[2px] flex overflow-y-auto ${pad}`}>
       {/* m-auto memusatkan kartu tanpa memotong bagian atas saat kartu lebih tinggi dari layar */}
-      <div className="m-auto w-full flex justify-center">{children}</div>
+      <div className={`${inner} flex flex-col items-center`}>{children}</div>
     </div>
   );
 }
