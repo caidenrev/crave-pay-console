@@ -4,7 +4,7 @@
  * komponen dashboard (Merchant, AppItem, Invoice), jadi tampilan tidak berubah.
  */
 import type { AppItem, AvatarType, Invoice, Merchant, Mode } from "./data";
-import { GATEWAY_URL } from "./gateway";
+import { GATEWAY_URL, type GatewayTheme } from "./gateway";
 import { supabase } from "./supabase";
 
 export interface ConsoleOrg {
@@ -295,5 +295,14 @@ export function accessActions(orgId: string) {
     approve: (id: string, orgName: string) =>
       request<{ org: { id: string; name: string }; email_sent: boolean }>("POST", `${path(id)}/approve`, orgId, { org_name: orgName }),
     reject: (id: string) => request<{ success: boolean }>("POST", `${path(id)}/reject`, orgId),
+  };
+}
+
+/** Tema popup / halaman bayar per merchant (disimpan di gateway). */
+export function themeActions(orgId: string) {
+  const path = (merchantId: string) => `merchants/${encodeURIComponent(merchantId)}/checkout-theme`;
+  return {
+    get: (merchantId: string) => request<{ theme: GatewayTheme | null }>("GET", path(merchantId), orgId),
+    save: (merchantId: string, theme: GatewayTheme) => request<{ success: boolean }>("PUT", path(merchantId), orgId, theme),
   };
 }

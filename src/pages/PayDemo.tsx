@@ -10,9 +10,11 @@ import { initialMerchants } from "../lib/data";
  */
 export default function PayDemo() {
   const [params] = useSearchParams();
-  const merchant = initialMerchants.find((m) => m.id === params.get("m")) ?? initialMerchants[0]!;
+  // ?m= merchant yang sedang diedit di Tampilan Checkout (temanya disalin ke browser ini)
+  const id = params.get("m") ?? initialMerchants[0]!.id;
+  const name = initialMerchants.find((m) => m.id === id)?.name ?? "Toko Kamu";
   const { themeFor } = useCheckoutThemes();
-  const theme = { ...themeFor(merchant.id, merchant.name), layout: "card" as const };
+  const theme = { ...themeFor(id, name), layout: "card" as const };
   const [invoice, setInvoice] = useState(demoInvoice);
   const [state, setState] = useState<CheckoutState>("pending");
 

@@ -3,26 +3,23 @@
 Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik akun · ⬜ belum
 
 ## Sedang berjalan
-1. 🚧 **Form permintaan akses** (kode selesai, tinggal merge PR gateway lalu console)
-   - Halaman `/minta-akses` (tombol "Mulai Sekarang" & "Minta akses" mengarah ke sini)
-   - Email pemberitahuan ke founder lewat Resend → butuh `RESEND_API_KEY` di env gateway
-   - Tab Tim: daftar Menunggu / Disetujui / Ditolak; setujui = organisasi baru milik pemohon + undangan owner
-2. ⏳ **Uji coba fitur Tim** (undang → atur password → status Aktif → ganti peran → keluarkan)
-3. ⏳ **Uji coba mode test dengan gateway asli** (buat aplikasi test → tagihan uji → simulasi → webhook masuk)
+1. 🚧 **Atur tampilan checkout dari console** (kode selesai, tinggal merge PR gateway lalu console)
+   - Tema per merchant disimpan di gateway; popup & halaman bayar sungguhan langsung memakainya
+   - Tombol Simpan / Batalkan / Bawaan, tanda "belum disimpan", Viewer hanya melihat
+2. ⏳ **Uji coba** fitur Tim, mode test, dan permintaan akses dengan gateway asli
 
 ## Berikutnya
-1. ⬜ **Atur tampilan checkout dari console**
-   - Warna, logo, nama toko per merchant (gateway sudah mendukung)
-3. ⬜ **Log webhook + kirim ulang manual**
+1. ⬜ **Log webhook + kirim ulang manual**
    - Daftar pengiriman per aplikasi (status, kode respons, waktu), tombol kirim ulang
-4. ⬜ **Hal kecil**
+2. ⬜ **Unggah logo merchant** untuk checkout (sekarang URL https)
+3. ⬜ **Hal kecil**
    - "Terakhir dipakai" untuk API key
    - Notifikasi saat sesi merchant terputus
    - Ekspor transaksi ke CSV
-   - Pilih / buat organisasi (sekarang otomatis org pertama)
+   - Pilih / buat organisasi (pemohon yang disetujui bisa punya lebih dari satu org)
    - Label status merchant "Terputus" (setelah logout) dibedakan dari "Perlu Login"
    - Mode test tanpa merchant sama sekali (sekarang aplikasi test tetap menempel ke merchant org)
-   - Pilih organisasi di console (pemohon yang disetujui bisa punya lebih dari satu org)
+   - Penyedia merchant lain: GoPay / DANA / OVO (sekarang "Segera hadir")
 
 ## Sudah jalan
 - ✅ Login console (Supabase, hanya lewat undangan)
@@ -34,6 +31,8 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Popup / halaman checkout (client key + token per transaksi)
 - ✅ Tim: undang anggota (email Resend bergaya Crave Pay), ganti peran, kirim ulang undangan, keluarkan, keluar
 - ✅ Template email Supabase (6 template, bahasa Indonesia) + SMTP Resend + domain terverifikasi
+- ✅ Form permintaan akses (`/minta-akses`) + tinjau & setujui di tab Tim (organisasi baru milik pemohon)
+- ✅ Kartu bayar baru (pilih metode → kartu QRIS), logo e-wallet asli, layar penuh di ponsel
 - ✅ Mode test / sandbox: key `pgk_test_…`, QR palsu, simulasi lunas/kedaluwarsa + webhook, pita "MODE TEST"
 
 ## Beres-beres keamanan (pemilik akun)

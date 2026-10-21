@@ -1,8 +1,8 @@
 /**
  * Tampilan checkout QRIS per merchant (mirip "Snap Preferences" di Midtrans).
  *
- * Mode demo: disimpan di localStorage browser. Nanti dipindah ke gateway
- * (tabel checkout_themes per merchant) supaya halaman bayar memakai tema yang sama.
+ * Tema asli disimpan di gateway per merchant (console: Tampilan Checkout). Salinan
+ * di localStorage hanya dipakai halaman bayar contoh (/pay/demo).
  */
 import { useEffect, useState } from "react";
 
