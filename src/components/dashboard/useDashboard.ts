@@ -78,6 +78,7 @@ export function useDashboard(initial: ConsoleData) {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isCreateOrgOpen, setIsCreateOrgOpen] = useState(false);
 
   const merchantLayout = activeNav === "Merchant";
 
@@ -99,7 +100,8 @@ export function useDashboard(initial: ConsoleData) {
   const volPrev30 = sumPaid(invoices, NOW - 60 * DAY_MS, NOW - 30 * DAY_MS);
   const paid30Count = countPaid(invoices, NOW - 30 * DAY_MS);
   const needsLogin = merchants.filter((m) => m.status === "needs_login");
-  const merchantName = (id: string) => merchants.find((m) => m.id === id)?.name ?? id;
+  const [sandboxMerchants, setSandboxMerchants] = useState<Merchant[]>(initial.sandboxMerchants ?? []);
+  const merchantName = (id: string) => (merchants.find((m) => m.id === id) ?? sandboxMerchants.find((m) => m.id === id))?.name ?? id;
   const appName = (id: string) => apps.find((a) => a.id === id)?.name ?? id;
 
   const invoiceCounts: Record<InvoiceFilter, number> = {
@@ -238,6 +240,7 @@ export function useDashboard(initial: ConsoleData) {
     const r = await loadConsole();
     if (r.status !== "ok") return;
     setMerchants(r.data.merchants);
+    setSandboxMerchants(r.data.sandboxMerchants);
     setApps(r.data.apps);
     setInvoices(r.data.invoices);
   };
@@ -326,9 +329,8 @@ export function useDashboard(initial: ConsoleData) {
   const [createAppMode, setCreateAppMode] = useState<Mode>("live");
   const openCreateApp = (mode: Mode = "live") => {
     if (!canManageApps) return deny("Buat API key");
-    // aplikasi test tidak butuh merchant terhubung, tapi tetap menempel ke merchant org
-    if (!merchants.length) return soon("Hubungkan merchant ShopeePay dulu sebelum membuat API key");
-    setCreateAppMode(mode);
+    // tanpa merchant pun bisa mulai dengan aplikasi test (merchant sandbox)
+    setCreateAppMode(merchants.length ? mode : "test");
     setIsCreateAppOpen(true);
   };
   const appAction = (fn: () => void, what: string) => (canManageApps ? fn() : deny(what));
@@ -500,6 +502,8 @@ export function useDashboard(initial: ConsoleData) {
     comingSoon,
     setComingSoon,
     soon,
+    isCreateOrgOpen,
+    setIsCreateOrgOpen,
     // tim
     team,
     access,

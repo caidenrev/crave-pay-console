@@ -23,6 +23,8 @@ export interface ConsoleData {
   org: ConsoleOrg;
   /** Semua organisasi pengguna (untuk berpindah organisasi). */
   orgs: ConsoleOrg[];
+  /** Merchant sandbox (khusus aplikasi test); tidak ditampilkan sebagai merchant biasa. */
+  sandboxMerchants: Merchant[];
   merchants: Merchant[];
   apps: AppItem[];
   invoices: Invoice[];
@@ -180,6 +182,7 @@ interface RawMerchant {
   static_qris_set: boolean;
   updated_at: string;
   apps: { id: string; name: string }[] | null;
+  sandbox?: boolean;
 }
 
 interface RawApp {
@@ -250,6 +253,10 @@ const toInvoice = (v: RawInvoice): Invoice => ({
 
 const ORG_KEY = "cravepay.org";
 
+/** Buat organisasi baru (pembuat jadi owner). Tidak butuh organisasi aktif. */
+export const createOrg = (name: string) =>
+  request<{ org: ConsoleOrg }>("POST", "orgs", undefined, { name });
+
 /** Organisasi yang terakhir dipilih di browser ini. */
 export function rememberOrg(orgId: string) {
   try {
@@ -285,7 +292,8 @@ export async function loadConsole(): Promise<ConsoleLoad> {
         user: me.user,
         org,
         orgs: me.orgs,
-        merchants: ms.merchants.map((m, i) => toMerchant(m, i, org.name)),
+        merchants: ms.merchants.filter((m) => !m.sandbox).map((m, i) => toMerchant(m, i, org.name)),
+        sandboxMerchants: ms.merchants.filter((m) => m.sandbox).map((m, i) => toMerchant(m, i, org.name)),
         apps: as.apps.map(toApp),
         invoices: is.invoices.map(toInvoice),
       },

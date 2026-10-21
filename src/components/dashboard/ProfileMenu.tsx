@@ -62,6 +62,15 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
             className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold hover:bg-[#F3F6FA] cursor-pointer"
             onClick={() => {
               d.setIsProfileOpen(false);
+              d.setIsCreateOrgOpen(true);
+            }}
+          >
+            + Buat organisasi
+          </button>
+          <button
+            className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold hover:bg-[#F3F6FA] cursor-pointer"
+            onClick={() => {
+              d.setIsProfileOpen(false);
               d.setIsSettingsOpen(true);
             }}
           >
