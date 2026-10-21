@@ -3,14 +3,10 @@
 Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik akun · ⬜ belum
 
 ## Sedang berjalan
-1. 🚧 **Log webhook + kirim ulang manual** (kode selesai, tinggal merge PR gateway lalu console)
-   - Menu ⋯ aplikasi → "Log webhook": 50 event terbaru, kode HTTP terakhir, error, payload
-   - Tombol "Kirim ulang sekarang" (juga untuk replay event yang sudah terkirim)
-2. ⏳ **Uji coba** fitur Tim, mode test, permintaan akses, dan tema checkout dengan gateway asli
+1. ⏳ **Uji coba** fitur Tim, mode test, permintaan akses, tema checkout, dan log webhook dengan gateway asli
 
 ## Berikutnya
-1. ⬜ **Unggah logo merchant** untuk checkout (sekarang URL https)
-2. ⬜ **Hal kecil**
+1. ⬜ **Hal kecil**
    - "Terakhir dipakai" untuk API key
    - Notifikasi saat sesi merchant terputus
    - Ekspor transaksi ke CSV
@@ -33,6 +29,8 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Kartu bayar baru (pilih metode → kartu QRIS), logo e-wallet asli, layar penuh di ponsel
 - ✅ Tampilan checkout disimpan di gateway per merchant (Simpan / Batalkan / Bawaan)
 - ✅ Menu atas dashboard tidak menimpa kartu (bentuk L hanya mulai 1280px)
+- ✅ Log webhook per aplikasi + kirim ulang manual
+- ✅ Kartu bayar memakai logo Crave Pay di samping nama toko (logo kustom tidak dipakai)
 - ✅ Mode test / sandbox: key `pgk_test_…`, QR palsu, simulasi lunas/kedaluwarsa + webhook, pita "MODE TEST"
 
 ## Beres-beres keamanan (pemilik akun)

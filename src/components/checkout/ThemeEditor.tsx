@@ -81,26 +81,7 @@ export function ThemeEditor({ theme, onChange }: { theme: CheckoutTheme; onChang
             onChange={(e) => onChange({ ...theme, displayName: e.target.value, logoText: initials(e.target.value) })}
             className={inputClass}
           />
-        </div>
-        <div className="grid grid-cols-[90px_1fr] gap-3">
-          <div>
-            <label htmlFor="ck-initials" className={labelClass}>
-              Inisial
-            </label>
-            <input
-              id="ck-initials"
-              value={theme.logoText}
-              maxLength={3}
-              onChange={(e) => set("logoText", e.target.value.toUpperCase())}
-              className={`${inputClass} text-center font-bold`}
-            />
-          </div>
-          <div>
-            <label htmlFor="ck-logo" className={labelClass}>
-              URL logo (opsional)
-            </label>
-            <input id="ck-logo" type="url" value={theme.logoUrl} placeholder="https://…/logo.png" onChange={(e) => set("logoUrl", e.target.value.trim())} className={inputClass} />
-          </div>
+          <p className="mt-1 text-[11.5px] text-[#64748B]">Tampil di samping logo Crave Pay di popup dan halaman bayar.</p>
         </div>
         <div>
           <label htmlFor="ck-headline" className={labelClass}>

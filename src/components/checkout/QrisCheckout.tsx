@@ -3,6 +3,7 @@ import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { CheckCircle2, ChevronDown, Clock3, Download, Info, Share2, ShieldCheck, X } from "lucide-react";
 import { CORNER_RADIUS, readableOn, type CheckoutTheme } from "../../lib/checkoutTheme";
 import { rupiah } from "../../lib/data";
+import { BrandLogoIcon } from "../art";
 import { QrisLogoWhite, WALLETS, WalletLogo, walletById, type WalletId } from "../brands";
 
 export type CheckoutState = "pending" | "paid" | "expired";
@@ -63,13 +64,16 @@ export function qrisNmid(payload: string): string | null {
   return nmid && /^ID[0-9A-Z]{6,}$/.test(nmid) ? nmid : null;
 }
 
+/** Logo Crave Pay di samping nama toko (logo toko tidak bisa diganti). */
 function MerchantLogo({ theme, size = 36 }: { theme: CheckoutTheme; size?: number }) {
+  const dark = theme.appearance === "dark";
   return (
     <span
-      className="rounded-full flex items-center justify-center text-[12.5px] font-extrabold flex-shrink-0 overflow-hidden"
-      style={{ width: size, height: size, background: theme.brandColor, color: readableOn(theme.brandColor) }}
+      className="rounded-full flex items-center justify-center flex-shrink-0 border"
+      style={{ width: size, height: size, background: dark ? "#1E293B" : "#EEF1FF", borderColor: dark ? "rgba(255,255,255,0.08)" : "#DCE2FF" }}
+      title="Crave Pay"
     >
-      {theme.logoUrl ? <img src={theme.logoUrl} alt="" className="w-full h-full object-cover" /> : theme.logoText}
+      <BrandLogoIcon size={Math.round(size * 0.56)} color={dark ? "#8EC5FF" : "#2D3FE7"} />
     </span>
   );
 }
