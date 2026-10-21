@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle2, Loader2, LogOut, Mail, ShieldCheck, UserMinus, UserPlus } from "lucide-react";
 import type { Member, MemberRole } from "../../lib/consoleApi";
 import { dateTime } from "../../lib/data";
+import { AccessRequestsPanel } from "./AccessRequestsPanel";
 import { ROLE_INFO } from "./constants";
 import { panelClass, primaryBtn } from "./styles";
 import { Badge } from "./ui";
@@ -83,6 +84,8 @@ export function TeamView({ d }: { d: DashboardState }) {
   const invited = members?.filter((m) => m.status === "invited").length ?? 0;
   return (
     <>
+      <AccessRequestsPanel a={d.access} />
+
       <div className={panelClass}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
           <div>

@@ -1,6 +1,7 @@
 import type { DashboardState } from "../useDashboard";
 import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal, WebhookSecretModal } from "./DetailModals";
 import {
+  ApproveAccessModal,
   ConnectMerchantModal,
   CreateAppModal,
   EditAppModal,
@@ -8,6 +9,7 @@ import {
   KeyActionModal,
   MemberActionModal,
   MerchantActionModal,
+  RejectAccessModal,
   StaticQrisModal,
   TestInvoiceModal,
 } from "./FormModals";
@@ -100,6 +102,14 @@ export function DashboardModals({ d }: { d: DashboardState }) {
       )}
 
       {webhookSecret && <WebhookSecretModal appName={webhookSecret.app} secret={webhookSecret.secret} onClose={() => d.setWebhookSecret(null)} />}
+
+      {d.access.approving && (
+        <ApproveAccessModal request={d.access.approving} onClose={() => d.access.setApproving(null)} onApprove={(name) => d.access.approve(d.access.approving!, name)} />
+      )}
+
+      {d.access.rejecting && (
+        <RejectAccessModal request={d.access.rejecting} onClose={() => d.access.setRejecting(null)} onReject={() => d.access.reject(d.access.rejecting!)} />
+      )}
 
       {d.team.isInviteOpen && (
         <InviteMemberModal roles={d.team.assignableRoles} onClose={() => d.team.setIsInviteOpen(false)} onInvite={d.team.invite} />

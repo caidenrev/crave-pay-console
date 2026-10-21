@@ -269,3 +269,30 @@ export async function loadConsole(): Promise<ConsoleLoad> {
     return { status: "error", message: err instanceof Error ? err.message : "Gagal memuat data." };
   }
 }
+
+export type AccessStatus = "pending" | "approved" | "rejected";
+
+export interface AccessRequest {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  reason: string;
+  status: AccessStatus;
+  created_at: string;
+  decided_at?: string;
+  decided_by?: string;
+}
+
+/** Permintaan akses dari landing page (hanya platform admin; selain itu 403). */
+export function accessActions(orgId: string) {
+  const path = (id: string) => `access-requests/${encodeURIComponent(id)}`;
+  return {
+    list: (status: AccessStatus) =>
+      request<{ requests: AccessRequest[]; invites_enabled: boolean }>("GET", `access-requests?status=${status}`, orgId),
+    approve: (id: string, orgName: string) =>
+      request<{ org: { id: string; name: string }; email_sent: boolean }>("POST", `${path(id)}/approve`, orgId, { org_name: orgName }),
+    reject: (id: string) => request<{ success: boolean }>("POST", `${path(id)}/reject`, orgId),
+  };
+}

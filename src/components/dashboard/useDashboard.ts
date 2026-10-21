@@ -25,6 +25,7 @@ import {
   type NavTab,
 } from "./constants";
 import { consoleActions, loadConsole, type ConsoleData } from "../../lib/consoleApi";
+import { useAccessRequests } from "./useAccessRequests";
 import { useTeam } from "./useTeam";
 
 /** Semua state, angka turunan, dan aksi dashboard, berangkat dari data asli gateway. */
@@ -354,6 +355,7 @@ export function useDashboard(initial: ConsoleData) {
     return updated;
   };
   const team = useTeam(org, user);
+  const access = useAccessRequests(org);
   const openInvite = () => {
     if (!team.canInvite) return soon("Undang anggota — perlu peran Owner atau Admin");
     if (!team.invitesEnabled) return soon("Undang anggota — aktifkan dulu SUPABASE_SERVICE_ROLE_KEY di gateway");
@@ -497,6 +499,7 @@ export function useDashboard(initial: ConsoleData) {
     soon,
     // tim
     team,
+    access,
     openInvite,
     // akun & organisasi
     user,
