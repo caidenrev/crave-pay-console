@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { Briefcase, Building2, ChevronRight, FlaskConical, Info, KeyRound, Palette, QrCode, Wallet } from "lucide-react";
-import { rupiah, rupiahShort } from "../../lib/data";
+import { Briefcase, Building2, ChevronRight, Download, FlaskConical, Info, KeyRound, Palette, QrCode, Wallet } from "lucide-react";
+import { rupiah, rupiahShort, type Invoice } from "../../lib/data";
 import { BarsCard, KpiCard } from "./cards";
 import { primaryBtn, softBtn, panelClass } from "./styles";
 import { MerchantManageGrid } from "./MerchantManage";
@@ -22,6 +22,30 @@ curl -X POST https://crave-payment-services-57oz.vercel.app/api/v2/invoices/$INV
   -d '{"status":"paid"}'   # atau "expired"`;
 
 const codeClass = "font-mono bg-[#F3F6FA] px-1.5 py-0.5 rounded";
+
+const STATUS_CSV: Record<Invoice["status"], string> = { paid: "Lunas", pending: "Menunggu", expired: "Kedaluwarsa" };
+
+/** Unduh tagihan (sesuai filter) sebagai CSV yang bisa dibuka di Excel / Google Sheets. */
+function downloadInvoicesCsv(rows: Invoice[], appName: (id: string) => string, merchantName: (id: string) => string) {
+  const cell = (v: string | number | null | undefined) => {
+    const s = v == null ? "" : String(v);
+    return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["order_id", "id_tagihan", "aplikasi", "merchant", "nominal", "status", "mode", "dibuat", "dibayar", "id_transaksi_shopee"];
+  const lines = rows.map((i) =>
+    [i.orderId, i.id, appName(i.appId), merchantName(i.merchantId), i.amount, STATUS_CSV[i.status], i.mode, i.createdAt, i.paidAt, i.transactionId]
+      .map(cell)
+      .join(","),
+  );
+  // BOM supaya Excel membaca UTF-8 dengan benar
+  const blob = new Blob(["\uFEFF" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `transaksi-crave-pay-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 /* ------------------------------------ Ringkasan ------------------------------------ */
 
@@ -93,7 +117,18 @@ export function TransactionsView({ d }: ViewProps) {
             ariaLabel="Cari transaksi"
           />
         </div>
-        <FilterTabs tabs={d.invoiceTabs} value={d.invoiceFilter} onChange={d.changeTxFilter} />
+        <div className="flex items-center gap-2 flex-wrap">
+          <FilterTabs tabs={d.invoiceTabs} value={d.invoiceFilter} onChange={d.changeTxFilter} />
+          <button
+            type="button"
+            onClick={() => downloadInvoicesCsv(d.filteredInvoices, d.appName, d.merchantName)}
+            disabled={d.filteredInvoices.length === 0}
+            title="Unduh transaksi sesuai filter & pencarian"
+            className={`${softBtn} inline-flex items-center gap-1.5 !py-1.5 disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <Download className="w-3.5 h-3.5" /> CSV
+          </button>
+        </div>
       </div>
       <InvoiceTable
         rows={d.pageInvoices}

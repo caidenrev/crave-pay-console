@@ -505,6 +505,7 @@ export function useDashboard(initial: ConsoleData) {
     access,
     openInvite,
     // akun & organisasi
+    orgs: initial.orgs,
     user,
     org,
     displayName,

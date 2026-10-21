@@ -21,6 +21,8 @@ export interface ConsoleUser {
 export interface ConsoleData {
   user: ConsoleUser;
   org: ConsoleOrg;
+  /** Semua organisasi pengguna (untuk berpindah organisasi). */
+  orgs: ConsoleOrg[];
   merchants: Merchant[];
   apps: AppItem[];
   invoices: Invoice[];
@@ -188,6 +190,7 @@ interface RawApp {
   webhook_url: string;
   created_at: string;
   mode?: Mode;
+  last_used_at?: string | null;
 }
 
 export interface RawInvoice {
@@ -228,7 +231,7 @@ const toApp = (a: RawApp): AppItem => ({
   keyPreview: "", // gateway hanya menyimpan hash secret key
   clientKey: a.client_key,
   createdAt: a.created_at,
-  lastUsedAt: null,
+  lastUsedAt: a.last_used_at ?? null,
   webhookUrl: a.webhook_url || null,
 });
 
@@ -245,11 +248,31 @@ const toInvoice = (v: RawInvoice): Invoice => ({
   mode: v.mode ?? "live",
 });
 
-/** Muat semua data dashboard untuk org pertama pengguna. */
+const ORG_KEY = "cravepay.org";
+
+/** Organisasi yang terakhir dipilih di browser ini. */
+export function rememberOrg(orgId: string) {
+  try {
+    window.localStorage.setItem(ORG_KEY, orgId);
+  } catch {
+    /* penyimpanan browser tidak tersedia: kembali ke organisasi pertama */
+  }
+}
+
+function preferredOrg(): string | null {
+  try {
+    return window.localStorage.getItem(ORG_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Muat semua data dashboard untuk organisasi terpilih (bawaan: yang pertama). */
 export async function loadConsole(): Promise<ConsoleLoad> {
   try {
     const me = await call<{ user: ConsoleUser; orgs: ConsoleOrg[] }>("me");
-    const org = me.orgs[0];
+    const want = preferredOrg();
+    const org = me.orgs.find((o) => o.id === want) ?? me.orgs[0];
     if (!org) return { status: "no_org", user: me.user };
     const [ms, as, is] = await Promise.all([
       call<{ merchants: RawMerchant[] }>("merchants", org.id),
@@ -261,6 +284,7 @@ export async function loadConsole(): Promise<ConsoleLoad> {
       data: {
         user: me.user,
         org,
+        orgs: me.orgs,
         merchants: ms.merchants.map((m, i) => toMerchant(m, i, org.name)),
         apps: as.apps.map(toApp),
         invoices: is.invoices.map(toInvoice),

@@ -7,10 +7,7 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 
 ## Berikutnya
 1. ⬜ **Hal kecil**
-   - "Terakhir dipakai" untuk API key
-   - Notifikasi saat sesi merchant terputus
-   - Ekspor transaksi ke CSV
-   - Pilih / buat organisasi (pemohon yang disetujui bisa punya lebih dari satu org)
+   - Buat organisasi baru sendiri dari console (sekarang lewat persetujuan permintaan akses)
    - Label status merchant "Terputus" (setelah logout) dibedakan dari "Perlu Login"
    - Mode test tanpa merchant sama sekali (sekarang aplikasi test tetap menempel ke merchant org)
    - Penyedia merchant lain: GoPay / DANA / OVO (sekarang "Segera hadir")
@@ -30,6 +27,7 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Tampilan checkout disimpan di gateway per merchant (Simpan / Batalkan / Bawaan)
 - ✅ Menu atas dashboard tidak menimpa kartu (bentuk L hanya mulai 1280px)
 - ✅ Log webhook per aplikasi + kirim ulang manual
+- ✅ "Terakhir dipakai" untuk API key, email ke owner/admin saat merchant terputus, ekspor transaksi CSV, pilih organisasi
 - ✅ Kartu bayar memakai logo Crave Pay di samping nama toko (logo kustom tidak dipakai)
 - ✅ Mode test / sandbox: key `pgk_test_…`, QR palsu, simulasi lunas/kedaluwarsa + webhook, pita "MODE TEST"
 
