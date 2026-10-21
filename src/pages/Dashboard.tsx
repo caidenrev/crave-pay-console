@@ -6,6 +6,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { HeaderActions } from "../components/dashboard/HeaderActions";
 import { LeftColumn } from "../components/dashboard/LeftColumn";
 import { DashboardModals } from "../components/dashboard/modals/DashboardModals";
+import { GuideTour } from "../components/dashboard/GuideTour";
 import { RightColumn } from "../components/dashboard/RightColumn";
 import { TeamView } from "../components/dashboard/TeamView";
 import { useDashboard } from "../components/dashboard/useDashboard";
@@ -68,6 +69,7 @@ function DashboardView({ data }: { data: ConsoleData }) {
       </div>
 
       <DashboardModals d={d} />
+      <GuideTour d={d} />
     </div>
   );
 }

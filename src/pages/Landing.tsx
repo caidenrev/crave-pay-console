@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { AboutSection } from "../components/landing/AboutSection";
 import { FaqSection } from "../components/landing/FaqSection";
 import { FeaturesSection } from "../components/landing/FeaturesSection";
@@ -6,6 +7,7 @@ import { HowItWorksSection } from "../components/landing/HowItWorksSection";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { PaymentMethodsSection } from "../components/landing/PaymentMethodsSection";
 import { UseCasesSection } from "../components/landing/UseCasesSection";
+import { startSmoothScroll } from "../lib/smoothScroll";
 
 /*
  * Landing page Crave Pay — desain mengikuti referensi (versi hijau), warnanya diganti biru:
@@ -25,11 +27,11 @@ const landingStyles = `
           .iso-card { transform: scale(0.76) rotateX(49deg) rotateZ(-36deg) skewX(4deg); }
         }
         .no-scrollbar { scrollbar-width: none; }
-        section[id] { scroll-margin-top: 88px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
       `;
 
 export default function Landing() {
+  useEffect(() => startSmoothScroll(), []); // smooth scroll seperti landing Crave
   return (
     <div
       className="min-h-screen bg-white text-[#0F172A] antialiased selection:bg-[#8EC5FF] selection:text-[#16325B]"

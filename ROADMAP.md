@@ -25,6 +25,8 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Tampilan checkout disimpan di gateway per merchant (Simpan / Batalkan / Bawaan)
 - ✅ Menu atas dashboard tidak menimpa kartu (bentuk L hanya mulai 1280px)
 - ✅ Log webhook per aplikasi + kirim ulang manual
+- ✅ Panduan dashboard untuk pengguna baru (tur 9 langkah, bisa dibuka lagi dari menu profil)
+- ✅ Navbar landing mengikuti landing Crave (kapsul mengambang, menu bernomor) + smooth scroll Lenis
 - ✅ Buat organisasi sendiri (menu profil & layar tanpa organisasi) + merchant sandbox untuk aplikasi test tanpa merchant
 - ✅ "Terakhir dipakai" untuk API key, email ke owner/admin saat merchant terputus, ekspor transaksi CSV, pilih organisasi
 - ✅ Kartu bayar memakai logo Crave Pay di samping nama toko (logo kustom tidak dipakai)

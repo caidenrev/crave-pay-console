@@ -12,7 +12,7 @@ import type { DashboardState } from "./useDashboard";
  */
 export function TopBar({ d }: { d: DashboardState }) {
   return (
-    <div className="relative z-20">
+    <div className={`relative ${d.guide.open ? "z-[75]" : "z-20"}`}>
       <div className="bg-white rounded-t-[24px] rounded-r-[24px] xl:w-[638px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-shadow relative">
         <Link to="/" className="flex items-center gap-2.5 pr-2">
           <BrandLogoIcon />
@@ -22,12 +22,14 @@ export function TopBar({ d }: { d: DashboardState }) {
         <nav className="flex items-center gap-0.5 flex-wrap xl:flex-nowrap" aria-label="Menu utama">
           {NAV_ITEMS.map((item) => {
             const isActive = d.activeNav === item;
+            // tab yang sedang dijelaskan panduan disorot
+            const guided = d.guide.open && isActive;
             return (
               <button
                 key={item}
                 onClick={() => d.setActiveNav(item)}
                 aria-current={isActive ? "page" : undefined}
-                className={`px-3 py-2 rounded-[11px] text-[13px] whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                className={`px-3 py-2 rounded-[11px] text-[13px] whitespace-nowrap transition-all duration-150 cursor-pointer ${guided ? "ring-4 ring-[#2D3FE7]/30" : ""} ${
                   isActive
                     ? "bg-[#2D3FE7] text-white font-semibold shadow-[0_4px_12px_rgba(45,63,231,0.3)]"
                     : "text-[#334155] hover:text-[#0F172A] hover:bg-[#F3F6FA] font-medium"
