@@ -1,3 +1,4 @@
+import type { WalletId } from "../components/brands";
 /**
  * Data dashboard Crave Pay.
  *
@@ -21,6 +22,8 @@ export interface Merchant {
   phone: string;
   storeId: string;
   avatarType: AvatarType;
+  /** Penyedia e-wallet merchant (ikon identitas di console). */
+  provider?: WalletId;
   status: MerchantStatus;
   qrisSet: boolean;
   segment: "Live" | "Test";

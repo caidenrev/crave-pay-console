@@ -60,6 +60,8 @@ export function CheckoutPreview({ theme }: { theme: CheckoutTheme }) {
       onClose={theme.layout === "popup" ? () => setClosed(true) : undefined}
       onRetry={restart}
       onDone={() => setClosed(true)}
+      variant={device === "mobile" ? "sheet" : "card"}
+      contained
     />
   );
   const url = theme.layout === "popup" ? "tokokamu.id/checkout" : "pay.craveservices.my.id/i/inv_8f2k1x";
@@ -121,10 +123,18 @@ export function CheckoutPreview({ theme }: { theme: CheckoutTheme }) {
             {theme.layout === "popup" ? (
               <>
                 <FakeStorePage name={theme.displayName} />
-                {!closed && <CheckoutOverlay contained>{box}</CheckoutOverlay>}
+                {!closed && (
+                  <CheckoutOverlay contained variant={device === "mobile" ? "sheet" : "card"}>
+                    {box}
+                  </CheckoutOverlay>
+                )}
               </>
             ) : (
-              !closed && <div className="flex items-center justify-center p-6 min-h-[780px]">{box}</div>
+              !closed && (
+                <div className={`flex min-h-[780px] ${device === "mobile" ? "" : "items-center justify-center p-6"}`}>
+                  {device === "mobile" ? <div className="w-full min-h-[780px] flex">{box}</div> : box}
+                </div>
+              )
             )}
             {closed && (
               <div className="absolute inset-x-0 bottom-6 flex justify-center">

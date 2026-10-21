@@ -3,6 +3,7 @@ import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { ConsoleError, OTP_CHANNEL, errorText, type AccessRequest, type ConsoleActions, type Member, type MemberRole, type TestInvoice } from "../../../lib/consoleApi";
 import { rupiah, type AppItem, type Merchant, type Mode } from "../../../lib/data";
 import { ROLE_INFO, type KeyAction, type MemberAction, type MerchantAction } from "../constants";
+import { WalletLogo, type WalletId } from "../../brands";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
 
@@ -64,7 +65,57 @@ const qrisLooksValid = (q: string) => !q.trim() || q.trim().startsWith("000201")
 
 /* ----------------------------------------------------------- hubungkan merchant */
 
+const PROVIDERS: { id: WalletId; ready: boolean; note: string }[] = [
+  { id: "shopeepay", ready: true, note: "Login Shopee Partner + OTP" },
+  { id: "gopay", ready: false, note: "Segera hadir" },
+  { id: "dana", ready: false, note: "Segera hadir" },
+  { id: "ovo", ready: false, note: "Segera hadir" },
+];
+
+/** Pilihan penyedia merchant. Pembayaran tetap QRIS, jadi pelanggan bisa bayar dari aplikasi apa pun. */
+function ProviderPicker({ onPick, onClose }: { onPick: () => void; onClose: () => void }) {
+  const [pick, setPick] = useState<WalletId>("shopeepay");
+  return (
+    <div className="space-y-3.5">
+      <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Penyedia merchant">
+        {PROVIDERS.map((p) => {
+          const on = pick === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={!p.ready}
+              onClick={() => setPick(p.id)}
+              className={`relative rounded-[14px] border px-3 py-3.5 flex flex-col items-center gap-2 transition-colors ${
+                on ? "border-[#2D3FE7] bg-[#EEF1FF]" : "border-[#E2E8F0] hover:bg-[#F8FAFC]"
+              } ${p.ready ? "cursor-pointer" : "opacity-55 cursor-not-allowed grayscale"}`}
+            >
+              <WalletLogo id={p.id} className="h-6" />
+              <span className={`text-[11px] font-semibold ${p.ready ? "text-[#64748B]" : "text-[#94A3B8]"}`}>{p.note}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-[11.5px] text-[#64748B] leading-relaxed">
+        Pelanggan tetap bisa membayar dari GoPay, OVO, DANA, atau mobile banking apa pun lewat QRIS. Pilihan ini hanya menentukan ke mana dana masuk dan dari mana
+        pembayaran dideteksi.
+      </p>
+      <FormActions>
+        <button type="button" onClick={onClose} className={softBtn}>
+          Batal
+        </button>
+        <button type="button" onClick={onPick} className={primaryBtn}>
+          Lanjut
+        </button>
+      </FormActions>
+    </div>
+  );
+}
+
 type ConnectStep =
+  | { kind: "provider" }
   | { kind: "form" }
   | { kind: "otp"; challengeId: string; phone: string; attemptsLeft?: number }
   | { kind: "select"; verificationId: string; merchants: { id: string; name: string; active: boolean }[] }
@@ -84,7 +135,7 @@ export function ConnectMerchantModal({
   onClose: () => void;
   onConnected: (merchantName: string) => Promise<void> | void;
 }) {
-  const [step, setStep] = useState<ConnectStep>({ kind: "form" });
+  const [step, setStep] = useState<ConnectStep>({ kind: "provider" });
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -120,7 +171,9 @@ export function ConnectMerchantModal({
   };
 
   const subtitle =
-    step.kind === "form"
+    step.kind === "provider"
+      ? "Pilih e-wallet tempat tokomu menerima pembayaran"
+      : step.kind === "form"
       ? "Langkah 1 dari 2 · Akun Shopee Partner"
       : step.kind === "otp"
         ? `Langkah 2 dari 2 · Kode OTP dikirim ke ${step.phone}`
@@ -129,7 +182,9 @@ export function ConnectMerchantModal({
           : "OTP diterima · menyelesaikan login Shopee";
 
   return (
-    <Modal onClose={onClose} title={<ModalHeading title="Hubungkan Merchant ShopeePay" subtitle={subtitle} />}>
+    <Modal onClose={onClose} title={<ModalHeading title={step.kind === "provider" ? "Hubungkan Merchant" : "Hubungkan Merchant ShopeePay"} subtitle={subtitle} />}>
+      {step.kind === "provider" && <ProviderPicker onPick={() => setStep({ kind: "form" })} onClose={onClose} />}
+
       {step.kind === "form" && (
         <form
           onSubmit={(e) => {

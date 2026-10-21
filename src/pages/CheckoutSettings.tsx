@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ExternalLink, RotateCcw } from "lucide-react";
 import { CheckoutPreview } from "../components/checkout/CheckoutPreview";
 import { Segmented, ThemeEditor } from "../components/checkout/ThemeEditor";
-import { renderAvatar } from "../components/art";
+import { MerchantIcon } from "../components/brands";
 import { panelClass, softBtn } from "../components/dashboard/styles";
 import { CodeBlock } from "../components/dashboard/ui";
 import { useCheckoutThemes } from "../lib/checkoutTheme";
@@ -71,7 +71,7 @@ export default function CheckoutSettings() {
                     active ? "border-[#2D3FE7] bg-[#EEF1FF] font-bold text-[#2D3FE7]" : "border-[#E2E8F0] font-medium text-[#334155] hover:bg-[#F8FAFC]"
                   }`}
                 >
-                  <span className="scale-75 -my-1">{renderAvatar(m.avatarType)}</span>
+                  <MerchantIcon provider={m.provider} size={28} />
                   {m.name}
                 </button>
               );

@@ -1,5 +1,5 @@
 import { AppWindow, CheckCircle2, LogOut, QrCode, RefreshCw, Trash2, XCircle, type LucideIcon } from "lucide-react";
-import { renderAvatar } from "../art";
+import { MerchantIcon } from "../brands";
 import { dateTime, type AppItem, type Merchant } from "../../lib/data";
 import type { MerchantAction } from "./constants";
 import { MerchantStatusPill } from "./ui";
@@ -44,7 +44,7 @@ function MerchantCard({
   return (
     <div className="rounded-[18px] border border-[#E2E8F0] p-4 flex flex-col gap-3">
       <button onClick={onOpen} className="flex items-center gap-3 text-left cursor-pointer group min-w-0">
-        {renderAvatar(m.avatarType)}
+        <MerchantIcon provider={m.provider} size={40} />
         <div className="min-w-0 flex-1">
           <div className="text-[13.5px] font-bold text-[#0F172A] group-hover:text-[#2D3FE7] transition-colors truncate">{m.name}</div>
           <div className="text-[11.5px] font-medium text-[#64748B] truncate">

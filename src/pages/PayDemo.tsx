@@ -23,7 +23,7 @@ export default function PayDemo() {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center gap-4 p-4"
+      className="min-h-screen flex flex-col items-center sm:justify-center gap-4 p-0 sm:p-4 pb-4"
       style={{ background: theme.appearance === "dark" ? "#020617" : "#F3F6FA" }}
     >
       <QrisCheckout

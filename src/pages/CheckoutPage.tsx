@@ -17,7 +17,7 @@ const ERROR_TEXT: Record<FailReason, { title: string; body: string }> = {
 
 function StatusCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-[360px] bg-white rounded-[24px] border border-[#E2E8F0] shadow-[0_24px_60px_rgba(15,23,42,0.18)] p-6 text-center animate-fade-in">
+    <div className="w-full min-h-[100dvh] flex flex-col items-center justify-center sm:block sm:min-h-0 sm:max-w-[360px] bg-white sm:rounded-[24px] sm:border sm:border-[#E2E8F0] sm:shadow-[0_24px_60px_rgba(15,23,42,0.18)] p-6 text-center animate-fade-in">
       {children}
     </div>
   );
@@ -173,7 +173,7 @@ export default function CheckoutPage() {
       <>
         <div
           role="note"
-          className="fixed top-3 left-1/2 -translate-x-1/2 z-[1000] rounded-full bg-[#F59E0B] text-[#1F2937] text-[11.5px] font-extrabold tracking-wide px-3.5 py-1.5 shadow-lg whitespace-nowrap"
+          className="w-full text-center sm:w-auto sm:fixed sm:top-3 sm:left-1/2 sm:-translate-x-1/2 z-[1000] sm:rounded-full bg-[#F59E0B] text-[#1F2937] text-[11.5px] font-extrabold tracking-wide px-3.5 py-1.5 sm:shadow-lg whitespace-nowrap"
         >
           MODE TEST · QR tidak bisa dibayar, gunakan simulasi
         </div>
@@ -185,7 +185,7 @@ export default function CheckoutPage() {
   if (embed) return <CheckoutOverlay>{content}</CheckoutOverlay>;
   const dark = view?.theme.appearance === "dark";
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 p-4" style={{ background: dark ? "#020617" : "#F3F6FA" }}>
+    <main className="min-h-screen flex flex-col items-center sm:justify-center gap-4 p-0 sm:p-4" style={{ background: dark ? "#020617" : "#F3F6FA" }}>
       {content}
     </main>
   );
