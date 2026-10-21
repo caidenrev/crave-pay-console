@@ -80,6 +80,34 @@ export function useDashboard(initial: ConsoleData) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isCreateOrgOpen, setIsCreateOrgOpen] = useState(false);
 
+  // panduan dashboard: muncul sekali untuk tiap akun di browser ini
+  const guideKey = `cravepay.guide.v1:${user.id}`;
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try {
+      return !window.localStorage.getItem(guideKey);
+    } catch {
+      return false;
+    }
+  });
+  const [guideStep, setGuideStep] = useState(0);
+  const guide = {
+    open: guideOpen,
+    step: guideStep,
+    setStep: setGuideStep,
+    start: () => {
+      setGuideStep(0);
+      setGuideOpen(true);
+    },
+    close: () => {
+      setGuideOpen(false);
+      try {
+        window.localStorage.setItem(guideKey, new Date().toISOString());
+      } catch {
+        /* tanpa penyimpanan browser panduan bisa muncul lagi; tidak masalah */
+      }
+    },
+  };
+
   const merchantLayout = activeNav === "Merchant";
 
   /* ------------------------------- angka turunan ------------------------------- */
@@ -504,6 +532,7 @@ export function useDashboard(initial: ConsoleData) {
     soon,
     isCreateOrgOpen,
     setIsCreateOrgOpen,
+    guide,
     // tim
     team,
     access,
