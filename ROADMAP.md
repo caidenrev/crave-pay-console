@@ -3,16 +3,14 @@
 Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik akun · ⬜ belum
 
 ## Sedang berjalan
-1. 🚧 **Atur tampilan checkout dari console** (kode selesai, tinggal merge PR gateway lalu console)
-   - Tema per merchant disimpan di gateway; popup & halaman bayar sungguhan langsung memakainya
-   - Tombol Simpan / Batalkan / Bawaan, tanda "belum disimpan", Viewer hanya melihat
-2. ⏳ **Uji coba** fitur Tim, mode test, dan permintaan akses dengan gateway asli
+1. 🚧 **Log webhook + kirim ulang manual** (kode selesai, tinggal merge PR gateway lalu console)
+   - Menu ⋯ aplikasi → "Log webhook": 50 event terbaru, kode HTTP terakhir, error, payload
+   - Tombol "Kirim ulang sekarang" (juga untuk replay event yang sudah terkirim)
+2. ⏳ **Uji coba** fitur Tim, mode test, permintaan akses, dan tema checkout dengan gateway asli
 
 ## Berikutnya
-1. ⬜ **Log webhook + kirim ulang manual**
-   - Daftar pengiriman per aplikasi (status, kode respons, waktu), tombol kirim ulang
-2. ⬜ **Unggah logo merchant** untuk checkout (sekarang URL https)
-3. ⬜ **Hal kecil**
+1. ⬜ **Unggah logo merchant** untuk checkout (sekarang URL https)
+2. ⬜ **Hal kecil**
    - "Terakhir dipakai" untuk API key
    - Notifikasi saat sesi merchant terputus
    - Ekspor transaksi ke CSV
@@ -33,6 +31,8 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Template email Supabase (6 template, bahasa Indonesia) + SMTP Resend + domain terverifikasi
 - ✅ Form permintaan akses (`/minta-akses`) + tinjau & setujui di tab Tim (organisasi baru milik pemohon)
 - ✅ Kartu bayar baru (pilih metode → kartu QRIS), logo e-wallet asli, layar penuh di ponsel
+- ✅ Tampilan checkout disimpan di gateway per merchant (Simpan / Batalkan / Bawaan)
+- ✅ Menu atas dashboard tidak menimpa kartu (bentuk L hanya mulai 1280px)
 - ✅ Mode test / sandbox: key `pgk_test_…`, QR palsu, simulasi lunas/kedaluwarsa + webhook, pita "MODE TEST"
 
 ## Beres-beres keamanan (pemilik akun)

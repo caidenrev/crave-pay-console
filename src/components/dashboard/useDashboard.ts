@@ -72,6 +72,7 @@ export function useDashboard(initial: ConsoleData) {
   const [revealedKey, setRevealedKey] = useState<{ app: AppItem; key: string; rolled?: boolean } | null>(null);
   const [editingApp, setEditingApp] = useState<AppItem | null>(null);
   const [pendingKeyAction, setPendingKeyAction] = useState<{ kind: KeyAction; app: AppItem } | null>(null);
+  const [webhookLogApp, setWebhookLogApp] = useState<AppItem | null>(null);
 
   // header
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -420,6 +421,8 @@ export function useDashboard(initial: ConsoleData) {
     setEditingApp,
     pendingKeyAction,
     setPendingKeyAction,
+    webhookLogApp,
+    setWebhookLogApp,
     updateApp,
     confirmKeyAction,
     // header

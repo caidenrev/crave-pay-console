@@ -139,6 +139,7 @@ export function ApiKeysView({ d }: ViewProps) {
             onRollSecret: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "rollSecret", app }), "Ganti secret key"),
             onRollClient: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "rollClient", app }), "Ganti client key"),
             onDelete: (app) => d.appAction(() => d.setPendingKeyAction({ kind: "delete", app }), "Hapus aplikasi"),
+            onWebhookLog: (app) => d.appAction(() => d.setWebhookLogApp(app), "Lihat log webhook"),
           }}
         />
         <p className="mt-4 text-[11.5px] text-[#64748B] flex items-start gap-2">

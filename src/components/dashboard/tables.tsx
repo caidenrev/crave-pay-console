@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Calendar, Eye, EyeOff, Lock, MoreHorizontal, Pencil, RefreshCw, Trash2 } from "lucide-react";
+import { Calendar, Eye, EyeOff, Lock, MoreHorizontal, Pencil, RefreshCw, Trash2, Webhook } from "lucide-react";
 import { MerchantIcon } from "../brands";
 import { dateTime, pct, rupiah, rupiahShort, timeAgo, type AppItem, type Invoice, type Merchant } from "../../lib/data";
 import { CopyButton, MerchantStatusPill, ModeTag, StatusPill } from "./ui";
@@ -220,6 +220,7 @@ export interface AppActions {
   onRollSecret: (a: AppItem) => void;
   onRollClient: (a: AppItem) => void;
   onDelete: (a: AppItem) => void;
+  onWebhookLog: (a: AppItem) => void;
 }
 
 /** Menu ⋯ per aplikasi. */
@@ -239,6 +240,7 @@ function AppMenu({ app, actions }: { app: AppItem; actions: AppActions }) {
   }, [open]);
   const items: { label: string; icon: typeof Pencil; run: (a: AppItem) => void; danger?: boolean }[] = [
     { label: "Edit aplikasi", icon: Pencil, run: actions.onEdit },
+    { label: "Log webhook", icon: Webhook, run: actions.onWebhookLog },
     { label: "Ganti secret key", icon: RefreshCw, run: actions.onRollSecret },
     { label: "Ganti client key", icon: RefreshCw, run: actions.onRollClient },
     { label: "Hapus aplikasi", icon: Trash2, run: actions.onDelete, danger: true },

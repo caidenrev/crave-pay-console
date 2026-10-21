@@ -13,6 +13,7 @@ import {
   StaticQrisModal,
   TestInvoiceModal,
 } from "./FormModals";
+import { WebhookLogModal } from "./WebhookLogModal";
 
 /** Modal dashboard yang tampil sesuai state di useDashboard. Form kelola memanggil gateway. */
 export function DashboardModals({ d }: { d: DashboardState }) {
@@ -93,6 +94,19 @@ export function DashboardModals({ d }: { d: DashboardState }) {
           onTestWebhook={async () => {
             const r = await d.api.testWebhook(editingApp.id);
             return r.success ? `Ping terkirim, server membalas HTTP ${r.status_code}` : `Ping gagal: ${r.error ?? `HTTP ${r.status_code}`}`;
+          }}
+        />
+      )}
+
+      {d.webhookLogApp && (
+        <WebhookLogModal
+          app={d.webhookLogApp}
+          orgId={d.org.id}
+          onClose={() => d.setWebhookLogApp(null)}
+          onEditApp={() => {
+            const app = d.webhookLogApp!;
+            d.setWebhookLogApp(null);
+            d.setEditingApp(app);
           }}
         />
       )}

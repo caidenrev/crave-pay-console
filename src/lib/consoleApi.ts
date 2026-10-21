@@ -306,3 +306,28 @@ export function themeActions(orgId: string) {
     save: (merchantId: string, theme: GatewayTheme) => request<{ success: boolean }>("PUT", path(merchantId), orgId, theme),
   };
 }
+
+export interface WebhookEvent {
+  id: string;
+  type: string;
+  invoice_id: string;
+  status: "pending" | "delivered" | "failed";
+  attempts: number;
+  last_status: number;
+  last_error: string;
+  created_at: string;
+  last_attempt_at?: string;
+  next_attempt_at?: string;
+  delivered_at?: string;
+  payload: unknown;
+}
+
+/** Log webhook per aplikasi + kirim ulang manual. */
+export function webhookActions(orgId: string) {
+  const base = (appId: string) => `apps/${encodeURIComponent(appId)}/webhook/events`;
+  return {
+    list: (appId: string) => request<{ events: WebhookEvent[] }>("GET", base(appId), orgId),
+    resend: (appId: string, eventId: string) =>
+      request<WebhookEvent & { success: boolean }>("POST", `${base(appId)}/${encodeURIComponent(eventId)}/resend`, orgId),
+  };
+}
