@@ -13,7 +13,7 @@ const createInvoice = `  // 1. Ambil pesanan dari database-mu (nominal JANGAN di
   const r = await fetch("${GATEWAY_API}/invoices", {
     method: "POST",
     headers: {
-      Authorization: \`Bearer \${process.env.CRAVEPAY_SECRET_KEY}\`, // pgk_live_…
+      Authorization: \`Bearer \${process.env.CRAVEPAY_SECRET_KEY}\`, // pgk_... (atau pgk_test_... untuk mode test)
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ order_id: order.id, amount: order.total }),
@@ -65,10 +65,24 @@ export const REDIRECT_BROWSER = `<!-- BROWSER — cukup form biasa, tanpa JavaSc
 </form>`;
 
 export const WEBHOOK_SERVER = `// SERVER — Crave Pay memanggil URL webhook aplikasimu saat tagihan lunas
-app.post("/api/webhooks/crave-pay", async (req, res) => {
-  const { order_id, status } = req.body;
-  if (status === "paid") await db.orders.markPaid(order_id);
-  res.sendStatus(200);
+import crypto from "node:crypto";
+import express from "express";
+
+app.post("/api/webhooks/crave-pay", express.raw({ type: "application/json" }), async (req, res) => {
+  const header = req.get("X-CravePay-Signature") || "";
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=")));
+  const expected = crypto.createHmac("sha256", process.env.CRAVEPAY_WEBHOOK_SECRET).update(\`\${parts.t}.\${req.body}\`).digest("hex");
+  const got = Buffer.from(parts.v1 || "");
+  const ok = got.length === expected.length && crypto.timingSafeEqual(Buffer.from(expected), got);
+  const fresh = Math.abs(Date.now() / 1000 - Number(parts.t)) < 300;
+  if (!ok || !fresh) return res.sendStatus(400);
+
+  const event = JSON.parse(req.body.toString());
+  res.sendStatus(200); // Balas cepat, proses setelahnya
+  if (event.type === "invoice.paid") {
+    // Data tagihan ada di event.data, gunakan event.id untuk idempotensi
+    await db.orders.markPaid(event.data.order_id, event.id);
+  }
 });
 
 // Tanpa webhook? Cek status dari server:
