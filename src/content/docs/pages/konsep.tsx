@@ -58,13 +58,13 @@ export const KonsepDoc = () => {
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Secret Key Live</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#2D3FE7]">pgk_</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#2D5AA0]">pgk_</td>
               <td className="py-3 px-4">Server backend saja</td>
               <td className="py-3 px-4">Hanya ditampilkan sekali saat dibuat; gateway hanya simpan hash.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Secret Key Test</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#2D3FE7]">pgk_test_</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#2D5AA0]">pgk_test_</td>
               <td className="py-3 px-4">Server backend saja</td>
               <td className="py-3 px-4">Untuk mode test & simulasi tagihan lunas.</td>
             </tr>
@@ -88,7 +88,7 @@ export const KonsepDoc = () => {
         4. Token Checkout (ctk_...)
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Saat server-mu membuat tagihan via <code className="font-mono text-[12.5px] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code>, Crave Pay mengembalikan sebuah token checkout dengan awalan <code className="font-mono text-[12.5px] text-[#2D3FE7]">ctk_...</code>. Token ini aman dikirim ke browser pelanggan untuk membuka popup modal atau halaman bayar. Token tetap dapat diakses hingga 1 jam setelah tagihan kedaluwarsa untuk menampilkan status akhir.
+        Saat server-mu membuat tagihan via <code className="font-mono text-[12.5px] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code>, Crave Pay mengembalikan sebuah token checkout dengan awalan <code className="font-mono text-[12.5px] text-[#2D5AA0]">ctk_...</code>. Token ini aman dikirim ke browser pelanggan untuk membuka popup modal atau halaman bayar. Token tetap dapat diakses hingga 1 jam setelah tagihan kedaluwarsa untuk menampilkan status akhir.
       </p>
 
       <DocsHeading id="tagihan-dan-status" level={2}>
@@ -99,10 +99,10 @@ export const KonsepDoc = () => {
       </p>
       <ul className="list-disc pl-6 space-y-2 text-[14px] text-[#475569]">
         <li>
-          <span className="font-mono font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">pending</span>: Tagihan aktif menunggu pembayaran pelanggan. Memiliki masa berlaku 1–60 menit (bawaan 10 menit).
+          <span className="font-mono font-bold text-[#475569] bg-[#F1F4FA] px-1.5 py-0.5 rounded">pending</span>: Tagihan aktif menunggu pembayaran pelanggan. Memiliki masa berlaku 1–60 menit (bawaan 10 menit).
         </li>
         <li>
-          <span className="font-mono font-bold text-green-700 bg-green-50 px-1.5 py-0.5 rounded">paid</span>: Mutasi ShopeePay berhasil dicocokkan. Membawa informasi <code className="font-mono text-[12px]">paid_at</code>, <code className="font-mono text-[12px]">transaction_id</code>, dan <code className="font-mono text-[12px]">payment_type</code>.
+          <span className="font-mono font-bold text-[#16325B] bg-[#EAF3FF] px-1.5 py-0.5 rounded">paid</span>: Mutasi ShopeePay berhasil dicocokkan. Membawa informasi <code className="font-mono text-[12px]">paid_at</code>, <code className="font-mono text-[12px]">transaction_id</code>, dan <code className="font-mono text-[12px]">payment_type</code>.
         </li>
         <li>
           <span className="font-mono font-bold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">expired</span>: Batas waktu tagihan habis tanpa ada mutasi yang masuk. QR code tidak lagi valid.

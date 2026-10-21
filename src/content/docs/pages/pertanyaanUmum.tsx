@@ -83,7 +83,7 @@ export const PertanyaanUmumDoc = () => {
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
         Jika ada kendala integrasi yang belum terjawab di dokumentasi ini, hubungi tim pengembang kami melalui email{" "}
-        <a href="mailto:support@craveservices.my.id" className="text-[#2D3FE7] font-semibold underline">
+        <a href="mailto:support@craveservices.my.id" className="text-[#2D5AA0] font-semibold underline">
           support@craveservices.my.id
         </a>.
       </p>

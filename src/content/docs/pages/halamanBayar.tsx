@@ -18,7 +18,7 @@ export const HalamanBayarDoc = () => {
         Alur Redirect Sederhana
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Saat backend server-mu membuat tagihan baru via <code className="font-mono text-[12.5px] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code>, respons API langsung menyertakan field <code className="font-mono text-[12.5px] text-[#2D3FE7] font-bold">redirect_url</code>:
+        Saat backend server-mu membuat tagihan baru via <code className="font-mono text-[12.5px] bg-slate-100 px-1 py-0.5 rounded">POST /invoices</code>, respons API langsung menyertakan field <code className="font-mono text-[12.5px] text-[#2D5AA0] font-bold">redirect_url</code>:
       </p>
 
       <div className="p-3.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-[12.5px] my-3 break-all">

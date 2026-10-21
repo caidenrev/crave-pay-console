@@ -24,7 +24,7 @@ export const MulaiCepatDoc = () => {
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
         Akses console Crave Pay dibuka melalui mekanisme permintaan akses. Kunjungi halaman{" "}
-        <a href="/minta-akses" className="text-[#2D3FE7] font-semibold underline">
+        <a href="/minta-akses" className="text-[#2D5AA0] font-semibold underline">
           Minta Akses
         </a>{" "}
         dan masukkan email tokomu. Setelah disetujui, login ke console di{" "}
@@ -39,7 +39,7 @@ export const MulaiCepatDoc = () => {
       </p>
       <ul className="list-disc pl-6 space-y-1.5 text-[14px] text-[#475569]">
         <li>
-          <strong>Secret Key Test</strong> (berawalan <code className="font-mono text-[12px] text-[#2D3FE7]">pgk_test_</code>) — simpan di file <code className="font-mono text-[12px]">.env</code> server-mu.
+          <strong>Secret Key Test</strong> (berawalan <code className="font-mono text-[12px] text-[#2D5AA0]">pgk_test_</code>) — simpan di file <code className="font-mono text-[12px]">.env</code> server-mu.
         </li>
         <li>
           <strong>Client Key Test</strong> (berawalan <code className="font-mono text-[12px] text-[#16325B]">pgk_pub_test_</code>) — untuk komponen frontend browser.
@@ -114,7 +114,7 @@ console.log("Link Bayar:", invoice.redirect_url);`,
         Langkah 4: Buka Halaman Bayar
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Salin nilai <code className="font-mono text-[12.5px] text-[#2D3FE7]">redirect_url</code> dari respons di atas dan buka di tab peramban barumu. Kamu akan melihat tampilan halaman checkout resmi Crave Pay dengan pita penanda kuning <strong>"MODE TEST"</strong>.
+        Salin nilai <code className="font-mono text-[12.5px] text-[#2D5AA0]">redirect_url</code> dari respons di atas dan buka di tab peramban barumu. Kamu akan melihat tampilan halaman checkout resmi Crave Pay dengan pita penanda kuning <strong>"MODE TEST"</strong>.
       </p>
 
       <DocsHeading id="langkah-5-simulasikan-lunas" level={2}>
@@ -133,7 +133,7 @@ console.log("Link Bayar:", invoice.redirect_url);`,
       />
 
       <p className="text-[14px] text-[#475569] leading-relaxed mt-2">
-        Atau buka menu <strong>Tagihan</strong> di console dan klik tombol <strong>"Simulasi Lunas"</strong> pada baris tagihan tersebut. Seketika status tagihan akan berubah menjadi <code className="font-bold text-[#16A34A]">paid</code> dan webhook otomatis terkirim ke server-mu!
+        Atau buka menu <strong>Tagihan</strong> di console dan klik tombol <strong>"Simulasi Lunas"</strong> pada baris tagihan tersebut. Seketika status tagihan akan berubah menjadi <code className="font-bold text-[#16325B]">paid</code> dan webhook otomatis terkirim ke server-mu!
       </p>
 
       <DocsCallout type="peringatan" title="Endpoint Simulasi Khusus Test">

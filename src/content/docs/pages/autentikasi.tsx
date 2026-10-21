@@ -38,10 +38,10 @@ export const AutentikasiDoc = () => {
       </p>
       <ul className="list-disc pl-6 space-y-2 text-[14px] text-[#475569]">
         <li>
-          <code className="font-mono font-bold text-[#2D3FE7]">pgk_</code>: <strong>Secret Key Live</strong>. Dipakai di backend server produksi untuk transaksi uang riil.
+          <code className="font-mono font-bold text-[#2D5AA0]">pgk_</code>: <strong>Secret Key Live</strong>. Dipakai di backend server produksi untuk transaksi uang riil.
         </li>
         <li>
-          <code className="font-mono font-bold text-[#2D3FE7]">pgk_test_</code>: <strong>Secret Key Test</strong>. Dipakai di backend server development untuk simulasi tanpa uang sungguhan.
+          <code className="font-mono font-bold text-[#2D5AA0]">pgk_test_</code>: <strong>Secret Key Test</strong>. Dipakai di backend server development untuk simulasi tanpa uang sungguhan.
         </li>
         <li>
           <code className="font-mono font-bold text-[#16325B]">pgk_pub_</code>: <strong>Client Key Live</strong>. Kunci publik untuk frontend web produksi (misal di atribut <code className="font-mono">data-client-key</code> script popup).

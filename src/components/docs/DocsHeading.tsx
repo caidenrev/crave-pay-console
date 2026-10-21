@@ -48,7 +48,7 @@ export const DocsHeading: React.FC<DocsHeadingProps> = ({
         onClick={handleCopyLink}
         title={copied ? "Tautan tersalin!" : "Salin tautan ke bagian ini"}
         aria-label={`Tautan langsung ke ${typeof children === "string" ? children : id}`}
-        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#2D3FE7] p-1.5 rounded transition-all ml-2"
+        className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-[#2D5AA0] p-1.5 rounded transition-all ml-2"
       >
         {copied ? (
           <Check className="w-4 h-4 text-[#22C55E]" />

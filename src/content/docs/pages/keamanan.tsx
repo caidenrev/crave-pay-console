@@ -17,7 +17,7 @@ export const KeamananDoc = () => {
         1. Pengelolaan Secret Key di Server Backend
       </DocsHeading>
       <p className="text-[14.5px] text-[#475569] leading-relaxed">
-        Secret key (<code className="font-mono text-[12.5px] text-[#2D3FE7]">pgk_...</code>) adalah kredensial berkekuatan tinggi. Ikuti aturan wajib berikut:
+        Secret key (<code className="font-mono text-[12.5px] text-[#2D5AA0]">pgk_...</code>) adalah kredensial berkekuatan tinggi. Ikuti aturan wajib berikut:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-[14px] text-[#475569]">
         <li>

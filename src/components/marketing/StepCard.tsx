@@ -9,45 +9,21 @@ export interface StepCardProps {
   children?: React.ReactNode;
 }
 
-export const StepCard: React.FC<StepCardProps> = ({
-  step,
-  title,
-  description,
-  tag,
-  className = "",
-  children,
-}) => {
+/** Langkah bernomor: nomor besar di kiri (gaya nomor menu landing), isi di kanan. */
+export const StepCard: React.FC<StepCardProps> = ({ step, title, description, tag, className = "", children }) => {
   const stepNum = typeof step === "number" ? String(step).padStart(2, "0") : step;
-
   return (
-    <div
-      className={`relative rounded-[26px] bg-white border border-[#E2E8F0] p-7 sm:p-8 shadow-[0_6px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_14px_36px_rgba(0,0,0,0.06)] transition-all duration-300 flex flex-col justify-between ${className}`}
-    >
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-baseline gap-1">
-            <span className="text-[34px] sm:text-[40px] font-black text-[#16325B] leading-none tracking-tight">
-              {stepNum}
-            </span>
-            <span className="w-2 h-2 rounded-full bg-[#2D3FE7]" />
-          </div>
-          {tag && (
-            <span className="text-[11.5px] font-bold px-3 py-1 rounded-full bg-[#F1F5F9] text-[#475569]">
-              {tag}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-[18.5px] sm:text-[20px] font-semibold text-[#0F172A] tracking-tight leading-snug">
-          {title}
-        </h3>
-
-        <div className="text-[13.5px] sm:text-[14px] text-[#475569] leading-[1.65] mt-3">
-          {description}
-        </div>
+    <div className={`rounded-[22px] bg-white border border-gray-100 p-6 sm:p-7 shadow-[0_8px_30px_rgba(0,0,0,0.035)] flex flex-col sm:flex-row gap-4 sm:gap-7 ${className}`}>
+      <div className="flex items-start gap-1 shrink-0 sm:w-[68px]">
+        <span className="text-[34px] font-black text-[#16325B] leading-none tracking-tight">{stepNum}</span>
+        <span className="w-2 h-2 rounded-full bg-[#8EC5FF] mt-1" />
       </div>
-
-      {children && <div className="mt-6 pt-5 border-t border-slate-100">{children}</div>}
+      <div className="min-w-0 flex-1">
+        {tag && <span className="text-[11.5px] font-medium text-[#8A93A6]">{tag}</span>}
+        <h3 className="text-[17px] font-semibold text-[#0F172A] tracking-tight leading-snug mt-0.5">{title}</h3>
+        <div className="text-[13px] text-[#667085] leading-[1.65] mt-2">{description}</div>
+        {children && <div className="mt-4">{children}</div>}
+      </div>
     </div>
   );
 };

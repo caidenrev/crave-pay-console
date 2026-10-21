@@ -43,67 +43,67 @@ export const KodeErrorDoc = () => {
           </thead>
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">UNAUTHORIZED</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">UNAUTHORIZED</td>
               <td className="py-3 px-4 font-mono font-bold">401</td>
               <td className="py-3 px-4">Header Authorization kosong, salah, atau format secret key tidak valid.</td>
               <td className="py-3 px-4">Pastikan menyertakan <code className="font-mono text-[11.5px]">Bearer pgk_...</code> yang masih aktif dari console.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">INVALID_JSON</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">INVALID_JSON</td>
               <td className="py-3 px-4 font-mono font-bold">400</td>
               <td className="py-3 px-4">Body permintaan bukan format JSON yang valid.</td>
               <td className="py-3 px-4">Periksa sintaks JSON dan pastikan header <code className="font-mono text-[11.5px]">Content-Type: application/json</code> disertakan.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">INVALID</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">INVALID</td>
               <td className="py-3 px-4 font-mono font-bold">400</td>
               <td className="py-3 px-4">Validasi field gagal (misal order_id kosong, nominal di luar batas 1–100 juta).</td>
               <td className="py-3 px-4">Periksa field request agar memenuhi aturan tipe data dan rentang nominal.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">ORDER_EXISTS</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">ORDER_EXISTS</td>
               <td className="py-3 px-4 font-mono font-bold">409</td>
               <td className="py-3 px-4">order_id yang sama sudah pernah dibuat dengan nominal yang berbeda.</td>
               <td className="py-3 px-4">Gunakan order_id baru untuk tagihan baru, atau gunakan nominal yang sama untuk memanggil tagihan lama.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">NOT_FOUND</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">NOT_FOUND</td>
               <td className="py-3 px-4 font-mono font-bold">404</td>
               <td className="py-3 px-4">ID tagihan tidak ditemukan atau bukan milik aplikasi pengirim.</td>
               <td className="py-3 px-4">Pastikan ID tagihan (inv_...) benar dan dipanggil dengan API key aplikasi pemiliknya.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">MERCHANT_DISCONNECTED</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">MERCHANT_DISCONNECTED</td>
               <td className="py-3 px-4 font-mono font-bold">503</td>
               <td className="py-3 px-4">Akun ShopeePay merchant tokomu terputus atau sesi OTP habis.</td>
               <td className="py-3 px-4">Buka menu Merchant di console dan lakukan login ulang menggunakan OTP Shopee Partner.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">QRIS_NOT_SET</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">QRIS_NOT_SET</td>
               <td className="py-3 px-4 font-mono font-bold">503</td>
               <td className="py-3 px-4">Merchant tokomu belum mengatur teks/gambar QRIS statis.</td>
               <td className="py-3 px-4">Atur QRIS statis toko di menu Merchant console agar gateway bisa membuat QR dinamis.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">LIVE_MODE</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">LIVE_MODE</td>
               <td className="py-3 px-4 font-mono font-bold">403</td>
               <td className="py-3 px-4">Endpoint /simulate dipanggil menggunakan secret key live (pgk_).</td>
               <td className="py-3 px-4">Endpoint simulasi hanya untuk pengujian mode test dengan key test (pgk_test_).</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">NOT_PENDING</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">NOT_PENDING</td>
               <td className="py-3 px-4 font-mono font-bold">409</td>
               <td className="py-3 px-4">Simulasi gagal karena tagihan sudah berstatus paid atau expired.</td>
               <td className="py-3 px-4">Simulasi pelunasan hanya bisa dilakukan pada tagihan yang masih berstatus pending.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">QRIS_ERROR</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">QRIS_ERROR</td>
               <td className="py-3 px-4 font-mono font-bold">500</td>
               <td className="py-3 px-4">Terjadi kegagalan saat menyusun payload QRIS dinamis.</td>
               <td className="py-3 px-4">Periksa kembali apakah QRIS statis toko di console valid sesuai standar Bank Indonesia.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-mono font-bold text-red-600">STORE_ERROR</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">STORE_ERROR</td>
               <td className="py-3 px-4 font-mono font-bold">500</td>
               <td className="py-3 px-4">Gangguan penyimpanan sementara pada gateway database.</td>
               <td className="py-3 px-4">Lakukan pengiriman ulang request (retry) dengan backoff beberapa detik.</td>

@@ -22,10 +22,10 @@ export const QrSendiriDoc = () => {
       </p>
       <ul className="list-disc pl-6 space-y-2 text-[14px] text-[#475569]">
         <li>
-          <code className="font-mono font-bold text-[#2D3FE7]">qris_string</code>: Teks raw standar QRIS (EMVCo payload). Sangat ideal untuk dirender ulang menggunakan library QR di aplikasi native atau dikirim langsung sebagai perintah cetak ESC/POS printer kasir.
+          <code className="font-mono font-bold text-[#2D5AA0]">qris_string</code>: Teks raw standar QRIS (EMVCo payload). Sangat ideal untuk dirender ulang menggunakan library QR di aplikasi native atau dikirim langsung sebagai perintah cetak ESC/POS printer kasir.
         </li>
         <li>
-          <code className="font-mono font-bold text-[#2D3FE7]">qris_image_base64</code>: String data URL PNG beresolusi tajam (<code className="font-mono text-[12px]">data:image/png;base64,...</code>). Dapat langsung ditempelkan ke atribut <code className="font-mono text-[12px]">src</code> tag <code className="font-mono text-[12px]">&lt;img&gt;</code> tanpa library tambahan.
+          <code className="font-mono font-bold text-[#2D5AA0]">qris_image_base64</code>: String data URL PNG beresolusi tajam (<code className="font-mono text-[12px]">data:image/png;base64,...</code>). Dapat langsung ditempelkan ke atribut <code className="font-mono text-[12px]">src</code> tag <code className="font-mono text-[12px]">&lt;img&gt;</code> tanpa library tambahan.
         </li>
       </ul>
 

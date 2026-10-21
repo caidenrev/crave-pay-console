@@ -29,7 +29,7 @@ export const ReferensiApiDoc = () => {
           </thead>
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
-              <td className="py-3 px-4 font-bold text-green-700">POST</td>
+              <td className="py-3 px-4 font-bold text-[#16325B]">POST</td>
               <td className="py-3 px-4 font-mono text-[#0F172A]">/api/v2/invoices</td>
               <td className="py-3 px-4 font-mono text-[12px]">Secret Key (pgk_)</td>
               <td className="py-3 px-4">Membuat tagihan baru dan menghasilkan QRIS nominal pas.</td>
@@ -47,7 +47,7 @@ export const ReferensiApiDoc = () => {
               <td className="py-3 px-4">Melihat status kesiapan toko merchant yang terhubung ke aplikasi.</td>
             </tr>
             <tr>
-              <td className="py-3 px-4 font-bold text-green-700">POST</td>
+              <td className="py-3 px-4 font-bold text-[#16325B]">POST</td>
               <td className="py-3 px-4 font-mono text-[#0F172A]">/api/v2/invoices/:id/simulate</td>
               <td className="py-3 px-4 font-mono text-[12px]">Secret Key Test (pgk_test_)</td>
               <td className="py-3 px-4">Mensimulasikan status lunas / expired tagihan test.</td>

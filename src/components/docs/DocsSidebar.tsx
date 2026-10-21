@@ -55,7 +55,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari dokumentasi..."
           aria-label="Cari dokumentasi"
-          className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#2D3FE7] focus:bg-white rounded-xl pl-9.5 pr-8 py-2 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none transition-all shadow-inner"
+          className="w-full bg-[#F8FAFC] border border-[#E2E8F0] focus:border-[#8EC5FF] focus:bg-white rounded-xl pl-9.5 pr-8 py-2 text-[13px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none transition-all shadow-inner"
         />
         {search && (
           <button
@@ -92,13 +92,13 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
                         onClick={onCloseMobile}
                         className={`flex items-center justify-between px-3 py-2 rounded-xl transition-all font-medium ${
                           isActive
-                            ? "bg-[#EEF2FF] text-[#2D3FE7] font-bold shadow-xs"
+                            ? "bg-[#EAF3FF] text-[#16325B] font-bold shadow-xs"
                             : "text-[#334155] hover:text-[#0F172A] hover:bg-slate-50"
                         }`}
                       >
                         <span className="truncate">{item.title}</span>
                         {isActive && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#2D3FE7] shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#8EC5FF] shrink-0" />
                         )}
                       </Link>
                     </li>
@@ -134,7 +134,7 @@ export const DocsSidebar: React.FC<DocsSidebarProps> = ({
           <div className="fixed inset-y-0 left-0 w-[300px] sm:w-[340px] bg-white shadow-2xl p-6 z-10 flex flex-col justify-between">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-[#2D3FE7]" />
+                <BookOpen className="w-5 h-5 text-[#2D5AA0]" />
                 <span className="font-bold text-[16px] text-[#0F172A]">Menu Dokumentasi</span>
               </div>
               <button

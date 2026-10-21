@@ -27,22 +27,22 @@ export const BatasanDoc = () => {
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Nominal Minimum (amount)</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#16A34A]">Rp1</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">Rp1</td>
               <td className="py-3 px-4">Nilai integer terkecil yang dapat dibuat.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Nominal Maksimum (amount)</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#16A34A]">Rp100.000.000</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">Rp100.000.000</td>
               <td className="py-3 px-4">Rp100 juta per transaksi tagihan QRIS.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Panjang order_id</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#2D3FE7]">1 – 100 karakter</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#2D5AA0]">1 – 100 karakter</td>
               <td className="py-3 px-4">String UTF-8 alfanumerik beserta tanda baca standar (-, _, .). Unik per aplikasi.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Masa Berlaku Tagihan</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#2D3FE7]">1 – 60 menit</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#2D5AA0]">1 – 60 menit</td>
               <td className="py-3 px-4">Bawaan (default) adalah 10 menit jika field expires_in_minutes tidak ditentukan.</td>
             </tr>
             <tr>
@@ -69,7 +69,7 @@ export const BatasanDoc = () => {
           <tbody className="divide-y divide-[#E2E8F0] text-[#475569]">
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Protokol URL</td>
-              <td className="py-3 px-4 font-mono font-bold text-[#16A34A]">HTTPS Wajib</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">HTTPS Wajib</td>
               <td className="py-3 px-4">HTTP biasa ditolak untuk melindungi transmisi payload.</td>
             </tr>
             <tr>
@@ -79,12 +79,12 @@ export const BatasanDoc = () => {
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Target Domain</td>
-              <td className="py-3 px-4 font-bold text-red-600">Publik Saja</td>
+              <td className="py-3 px-4 font-bold text-[#16325B]">Publik Saja</td>
               <td className="py-3 px-4">Alamat IP privat (RFC 1918) dan hostname lokal (localhost) ditolak.</td>
             </tr>
             <tr>
               <td className="py-3 px-4 font-semibold text-[#0F172A]">Batas Waktu Respons (Timeout)</td>
-              <td className="py-3 px-4 font-mono font-bold text-amber-700">5 detik</td>
+              <td className="py-3 px-4 font-mono font-bold text-[#16325B]">5 detik</td>
               <td className="py-3 px-4">Server-mu harus merespons HTTP 2xx secepatnya sebelum timeout.</td>
             </tr>
           </tbody>
