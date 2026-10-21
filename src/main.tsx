@@ -14,6 +14,12 @@ import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import SetPasswordPage from "./pages/auth/SetPasswordPage";
 import RequestAccessPage from "./pages/auth/RequestAccessPage";
 
+import AboutPage from "./pages/AboutPage";
+import HowItWorksPage from "./pages/HowItWorksPage";
+import SolutionsPage from "./pages/SolutionsPage";
+
+const DocsPage = React.lazy(() => import("./pages/DocsPage"));
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AuthProvider>
@@ -21,6 +27,25 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <AuthLinkRedirect />
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/tentang" element={<AboutPage />} />
+          <Route path="/cara-kerja" element={<HowItWorksPage />} />
+          <Route path="/solusi" element={<SolutionsPage />} />
+          <Route
+            path="/dokumentasi"
+            element={
+              <React.Suspense fallback={<div className="min-h-screen bg-white" />}>
+                <DocsPage />
+              </React.Suspense>
+            }
+          />
+          <Route
+            path="/dokumentasi/:slug"
+            element={
+              <React.Suspense fallback={<div className="min-h-screen bg-white" />}>
+                <DocsPage />
+              </React.Suspense>
+            }
+          />
           <Route path="/masuk" element={<LoginPage />} />
           <Route path="/lupa-password" element={<ForgotPasswordPage />} />
           <Route path="/atur-password" element={<SetPasswordPage />} />
