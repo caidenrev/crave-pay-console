@@ -46,7 +46,7 @@ export function toTheme(merchantName: string, t: GatewayTheme | null): CheckoutT
     ...base,
     displayName: t.display_name || base.displayName,
     logoText: t.logo_text || base.logoText,
-    logoUrl: t.logo_url || "",
+    logoUrl: "", // logo kustom tidak dipakai; kartu bayar memakai logo Crave Pay
     brandColor: t.brand_color || base.brandColor,
     appearance: t.appearance ?? base.appearance,
     corner: t.corner ?? base.corner,
@@ -64,7 +64,7 @@ export function fromTheme(t: CheckoutTheme): GatewayTheme {
   return {
     display_name: t.displayName.trim(),
     logo_text: t.logoText.trim(),
-    logo_url: t.logoUrl.trim(),
+    logo_url: "",
     brand_color: t.brandColor.trim(),
     appearance: t.appearance,
     corner: t.corner,
