@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions, type Member, type MemberRole } from "../../../lib/consoleApi";
-import type { AppItem, Merchant } from "../../../lib/data";
+import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions, type Member, type MemberRole, type TestInvoice } from "../../../lib/consoleApi";
+import { rupiah, type AppItem, type Merchant, type Mode } from "../../../lib/data";
 import { ROLE_INFO, type KeyAction, type MemberAction, type MerchantAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
 import { Modal, ModalHeading } from "../ui";
@@ -389,47 +389,236 @@ export function StaticQrisModal({ merchant, onClose, onSave }: { merchant: Merch
 
 /* --------------------------------------------------------------- aplikasi */
 
+const MODE_INFO: Record<Mode, { label: string; hint: string }> = {
+  live: { label: "Live", hint: "Pembayaran sungguhan lewat QRIS merchant. Butuh merchant terhubung + QRIS statis." },
+  test: { label: "Test (sandbox)", hint: "QR palsu yang tidak bisa dibayar. Lunas/kedaluwarsa disimulasikan, webhook tetap terkirim." },
+};
+
 export function CreateAppModal({
   merchants,
+  initialMode = "live",
   onClose,
   onCreate,
 }: {
   merchants: Merchant[];
+  initialMode?: Mode;
   onClose: () => void;
-  onCreate: (name: string, merchantId: string) => Promise<void>;
+  onCreate: (name: string, merchantId: string, mode: Mode) => Promise<void>;
 }) {
   const [name, setName] = useState("");
-  const [merchantId, setMerchantId] = useState(merchants[0]?.id ?? "");
+  const [mode, setMode] = useState<Mode>(initialMode);
+  // live hanya ke merchant yang terhubung; test boleh merchant mana pun milik org
+  const choices = mode === "live" ? merchants.filter((m) => m.status === "connected") : merchants;
+  const [merchantId, setMerchantId] = useState(choices[0]?.id ?? "");
+  const validMerchant = choices.some((m) => m.id === merchantId);
   const { busy, error, run } = useAction();
+  const pickMode = (m: Mode) => {
+    setMode(m);
+    const next = m === "live" ? merchants.filter((x) => x.status === "connected") : merchants;
+    if (!next.some((x) => x.id === merchantId)) setMerchantId(next[0]?.id ?? "");
+  };
   return (
     <Modal onClose={onClose} title={<ModalHeading title="Buat API Key" subtitle="Satu merchant bisa dipakai banyak aplikasi atau proyek." />}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim() && merchantId) void run(() => onCreate(name.trim(), merchantId));
+          if (name.trim() && validMerchant) void run(() => onCreate(name.trim(), merchantId, mode));
         }}
         className="space-y-3.5"
       >
         {error && <ErrorNote>{error}</ErrorNote>}
+        <div role="radiogroup" aria-label="Mode" className="grid grid-cols-2 gap-2">
+          {(["live", "test"] as const).map((m) => (
+            <label
+              key={m}
+              className={`rounded-[12px] border px-3 py-2.5 cursor-pointer ${mode === m ? "border-[#2D3FE7] bg-[#EEF1FF]" : "border-[#E2E8F0] hover:bg-[#F8FAFC]"}`}
+            >
+              <span className="flex items-center gap-2 text-[12.5px] font-bold text-[#0F172A]">
+                <input type="radio" name="mode" checked={mode === m} onChange={() => pickMode(m)} />
+                {MODE_INFO[m].label}
+              </span>
+              <span className="block text-[11px] text-[#64748B] mt-1 leading-snug">{MODE_INFO[m].hint}</span>
+            </label>
+          ))}
+        </div>
         <Field id="ca-name" label="Nama aplikasi / proyek">
-          <input id="ca-name" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder="cth. Booking Lapangan" className={inputClass} />
+          <input
+            id="ca-name"
+            required
+            maxLength={60}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={mode === "test" ? "cth. Booking Lapangan (sandbox)" : "cth. Booking Lapangan"}
+            className={inputClass}
+          />
         </Field>
-        <Field id="ca-merchant" label="Merchant penerima pembayaran">
-          <select id="ca-merchant" value={merchantId} onChange={(e) => setMerchantId(e.target.value)} className={`${inputClass} font-semibold`}>
-            {merchants.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+        <Field id="ca-merchant" label={mode === "test" ? "Merchant (untuk nama & tema checkout)" : "Merchant penerima pembayaran"}>
+          {choices.length ? (
+            <select id="ca-merchant" value={merchantId} onChange={(e) => setMerchantId(e.target.value)} className={`${inputClass} font-semibold`}>
+              {choices.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className="text-[12px] text-[#92400E] bg-[#FEF3C7] rounded-[12px] px-3 py-2.5">
+              Belum ada merchant yang terhubung. Hubungkan merchant dulu, atau pilih mode Test.
+            </p>
+          )}
         </Field>
-        <p className="text-[11.5px] text-[#64748B]">Secret key hanya ditampilkan sekali setelah dibuat. Client key bisa dilihat lagi kapan saja.</p>
+        <p className="text-[11.5px] text-[#64748B]">
+          Secret key hanya ditampilkan sekali setelah dibuat{mode === "test" ? " (awalan pgk_test_)" : ""}. Client key bisa dilihat lagi kapan saja.
+        </p>
         <FormActions>
           <button type="button" onClick={onClose} className={softBtn}>
             Batal
           </button>
-          <SubmitBtn busy={busy} disabled={!name.trim() || !merchantId}>
+          <SubmitBtn busy={busy} disabled={!name.trim() || !validMerchant}>
             Buat Key
+          </SubmitBtn>
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- tagihan uji */
+
+/** Buat tagihan uji dari aplikasi test, lalu simulasikan lunas / kedaluwarsa. */
+export function TestInvoiceModal({
+  apps,
+  onClose,
+  onCreate,
+  onSimulate,
+  onCreateTestApp,
+}: {
+  apps: AppItem[];
+  onClose: () => void;
+  onCreate: (appId: string, amount: number) => Promise<TestInvoice>;
+  onSimulate: (appId: string, invoiceId: string, status: "paid" | "expired") => Promise<string>;
+  onCreateTestApp: () => void;
+}) {
+  const [appId, setAppId] = useState(apps[0]?.id ?? "");
+  const [amount, setAmount] = useState("10000");
+  const [created, setCreated] = useState<TestInvoice | null>(null);
+  const { busy, error, run } = useAction();
+  const value = Number(amount.replace(/\D/g, ""));
+  const valid = !!appId && value >= 1 && value <= 100_000_000;
+
+  if (!apps.length) {
+    return (
+      <Modal onClose={onClose} title={<ModalHeading title="Buat tagihan uji" subtitle="Butuh aplikasi mode test." />}>
+        <p className="text-[12.5px] text-[#334155] leading-relaxed">
+          Tagihan uji dibuat dari aplikasi <strong>mode test</strong>: QR-nya palsu (tidak bisa dibayar), dan pembayaran disimulasikan dari console atau API.
+          Webhook tetap terkirim, jadi integrasimu bisa diuji tanpa uang sungguhan.
+        </p>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Nanti saja
+          </button>
+          <button type="button" onClick={onCreateTestApp} className={primaryBtn}>
+            Buat aplikasi test
+          </button>
+        </FormActions>
+      </Modal>
+    );
+  }
+
+  if (created) {
+    const pending = created.status === "pending";
+    return (
+      <Modal onClose={onClose} title={<ModalHeading title={`Tagihan uji ${created.order_id}`} subtitle={`${rupiah(created.amount)} · mode test`} />}>
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <div className="flex flex-col sm:flex-row items-center gap-4 rounded-[16px] bg-[#F3F6FA] p-4 mt-1">
+          {created.qris_image_base64 && <img src={created.qris_image_base64} alt="QR tagihan uji" className="w-[132px] h-[132px] rounded-[10px] bg-white p-1.5" />}
+          <div className="text-[12.5px] text-[#334155] space-y-1.5">
+            <div>
+              Status:{" "}
+              <strong className={pending ? "text-[#D97706]" : created.status === "paid" ? "text-[#16A34A]" : "text-[#64748B]"}>
+                {pending ? "Menunggu" : created.status === "paid" ? "Lunas (simulasi)" : "Kedaluwarsa"}
+              </strong>
+            </div>
+            <div className="text-[11.5px] text-[#64748B]">QR ini palsu dan aman discan: tidak ada uang yang berpindah.</div>
+            {created.redirect_url && (
+              <a href={created.redirect_url} target="_blank" rel="noreferrer" className="inline-block text-[12px] font-bold text-[#2D3FE7] hover:underline">
+                Buka halaman bayar ↗
+              </a>
+            )}
+          </div>
+        </div>
+        <FormActions>
+          {pending ? (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                className={softBtn}
+                onClick={() =>
+                  void run(async () => setCreated({ ...created, status: (await onSimulate(appId, created.id, "expired")) as TestInvoice["status"] }))
+                }
+              >
+                Simulasikan kedaluwarsa
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className={`${primaryBtn} inline-flex items-center gap-2`}
+                onClick={() => void run(async () => setCreated({ ...created, status: (await onSimulate(appId, created.id, "paid")) as TestInvoice["status"] }))}
+              >
+                {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Simulasikan lunas
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className={softBtn} onClick={() => setCreated(null)}>
+                Buat lagi
+              </button>
+              <button type="button" className={primaryBtn} onClick={onClose}>
+                Selesai
+              </button>
+            </>
+          )}
+        </FormActions>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Buat tagihan uji" subtitle="QR palsu, pembayaran disimulasikan. Webhook tetap terkirim." />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) void run(async () => setCreated(await onCreate(appId, value)));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="ti-app" label="Aplikasi test">
+          <select id="ti-app" value={appId} onChange={(e) => setAppId(e.target.value)} className={`${inputClass} font-semibold`}>
+            {apps.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field id="ti-amount" label="Nominal (Rp)">
+          <input
+            id="ti-amount"
+            inputMode="numeric"
+            value={value ? value.toLocaleString("id-ID") : ""}
+            onChange={(e) => setAmount(e.target.value)}
+            className={`${inputClass} font-semibold`}
+          />
+        </Field>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!valid}>
+            Buat tagihan
           </SubmitBtn>
         </FormActions>
       </form>

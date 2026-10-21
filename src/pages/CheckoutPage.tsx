@@ -168,6 +168,20 @@ export default function CheckoutPage() {
     );
   }
 
+  if (view?.test) {
+    content = (
+      <>
+        <div
+          role="note"
+          className="fixed top-3 left-1/2 -translate-x-1/2 z-[1000] rounded-full bg-[#F59E0B] text-[#1F2937] text-[11.5px] font-extrabold tracking-wide px-3.5 py-1.5 shadow-lg whitespace-nowrap"
+        >
+          MODE TEST · QR tidak bisa dibayar, gunakan simulasi
+        </div>
+        {content}
+      </>
+    );
+  }
+
   if (embed) return <CheckoutOverlay>{content}</CheckoutOverlay>;
   const dark = view?.theme.appearance === "dark";
   return (

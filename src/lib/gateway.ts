@@ -32,6 +32,8 @@ export interface CheckoutView {
   paidAt: number | null;
   merchantName: string;
   theme: CheckoutTheme;
+  /** Tagihan mode test: QR palsu, pembayaran hanya lewat simulasi. */
+  test: boolean;
 }
 
 export type CheckoutResult = { ok: true; view: CheckoutView } | { ok: false; reason: "not_found" | "unauthorized" | "network" | "server" };
@@ -81,6 +83,7 @@ export async function fetchCheckout(token: string, clientKey: string, signal?: A
     paid_at?: string;
     merchant?: { name?: string };
     theme: GatewayTheme | null;
+    mode?: "live" | "test";
   };
   const merchantName = j.merchant?.name ?? "";
   return {
@@ -95,6 +98,7 @@ export async function fetchCheckout(token: string, clientKey: string, signal?: A
       paidAt: j.paid_at ? Date.parse(j.paid_at) : null,
       merchantName,
       theme: toTheme(merchantName, j.theme),
+      test: j.mode === "test",
     },
   };
 }

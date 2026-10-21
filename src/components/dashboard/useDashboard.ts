@@ -11,6 +11,7 @@ import {
   type AppItem,
   type Invoice,
   type Merchant,
+  type Mode,
 } from "../../lib/data";
 import {
   FILTER_STATUS,
@@ -147,8 +148,11 @@ export function useDashboard(initial: ConsoleData) {
     ];
   })();
 
+  /** Volume lunas 30 hari (hanya mode live; tagihan test tidak dihitung). */
   const merchantVolume = (id: string) =>
-    invoices.filter((i) => i.merchantId === id && i.status === "paid" && Date.parse(i.createdAt) >= NOW - 30 * DAY_MS).reduce((s, i) => s + i.amount, 0);
+    invoices
+      .filter((i) => i.merchantId === id && i.mode === "live" && i.status === "paid" && Date.parse(i.createdAt) >= NOW - 30 * DAY_MS)
+      .reduce((s, i) => s + i.amount, 0);
 
   const appShare = useMemo(() => {
     const live = apps.filter((a) => a.mode === "live");
@@ -220,13 +224,6 @@ export function useDashboard(initial: ConsoleData) {
     flash(setMerchantReply, `Teratas 30 hari: ${merchantName(top.merchantId)} (${rupiahShort(top.amount)})`);
   };
 
-  const simulatePay = (inv: Invoice) => {
-    const paidAt = new Date().toISOString();
-    const updated: Invoice = { ...inv, status: "paid", paidAt, transactionId: `TXTEST${Date.now().toString().slice(-8)}` };
-    setInvoices((list) => list.map((i) => (i.id === inv.id ? updated : i)));
-    setSelectedInvoice(updated);
-  };
-
   /* ------------------------- kelola lewat gateway (console API) ------------------------- */
   const api = useMemo(() => consoleActions(org.id), [org.id]);
   const canManageMerchants = org.role === "owner" || org.role === "admin";
@@ -252,13 +249,13 @@ export function useDashboard(initial: ConsoleData) {
     flash(setMerchantReply, `${name} terhubung ke gateway`);
   };
 
-  const createApp = async (name: string, merchantId: string) => {
-    const res = await api.createApp(name, merchantId);
+  const createApp = async (name: string, merchantId: string, mode: Mode) => {
+    const res = await api.createApp(name, merchantId, mode);
     const app: AppItem = {
       id: res.app.id,
       name: res.app.name,
       merchantId: res.app.merchant_id,
-      mode: "live",
+      mode: res.app.mode ?? mode,
       keyPreview: "",
       clientKey: res.client_key,
       createdAt: new Date().toISOString(),
@@ -323,13 +320,39 @@ export function useDashboard(initial: ConsoleData) {
   };
 
   const openConnect = () => (canManageMerchants ? setIsConnectOpen(true) : deny("Hubungkan merchant"));
-  const openCreateApp = () => {
+  /** Mode awal form buat API key (tombol "buat aplikasi test" membuka dengan mode test). */
+  const [createAppMode, setCreateAppMode] = useState<Mode>("live");
+  const openCreateApp = (mode: Mode = "live") => {
     if (!canManageApps) return deny("Buat API key");
-    if (!merchants.some((m) => m.status === "connected")) return soon("Hubungkan merchant ShopeePay dulu sebelum membuat API key");
+    // aplikasi test tidak butuh merchant terhubung, tapi tetap menempel ke merchant org
+    if (!merchants.length) return soon("Hubungkan merchant ShopeePay dulu sebelum membuat API key");
+    setCreateAppMode(mode);
     setIsCreateAppOpen(true);
   };
   const appAction = (fn: () => void, what: string) => (canManageApps ? fn() : deny(what));
-  const openTestInvoice = () => soon("Buat tagihan uji");
+
+  /* ------------------------------- mode test ------------------------------- */
+  const testApps = apps.filter((a) => a.mode === "test");
+  const openTestInvoice = () => (canManageApps ? setIsTestInvoiceOpen(true) : deny("Buat tagihan uji"));
+  const createTestInvoice = async (appId: string, amount: number) => {
+    const res = await api.testInvoice(appId, amount);
+    await refresh();
+    return res;
+  };
+  /** Simulasi dari modal tagihan uji: mengembalikan status baru lalu memuat ulang data. */
+  const simulateById = async (appId: string, invoiceId: string, status: "paid" | "expired") => {
+    const res = await api.simulate(appId, invoiceId, status);
+    await refresh();
+    return res.status;
+  };
+  /** Simulasikan tagihan test lunas / kedaluwarsa (webhook ikut terkirim). */
+  const simulateInvoice = async (inv: Invoice, status: "paid" | "expired") => {
+    const res = await api.simulate(inv.appId, inv.id, status);
+    const updated: Invoice = { ...inv, status: res.status, paidAt: res.paid_at ?? null, transactionId: res.transaction_id ?? null };
+    setInvoices((list) => list.map((i) => (i.id === inv.id ? updated : i)));
+    setSelectedInvoice((cur) => (cur?.id === inv.id ? updated : cur));
+    return updated;
+  };
   const team = useTeam(org, user);
   const openInvite = () => {
     if (!team.canInvite) return soon("Undang anggota — perlu peran Owner atau Admin");
@@ -441,7 +464,11 @@ export function useDashboard(initial: ConsoleData) {
     handleMerchantSubmit,
     checkAllConnections,
     showTopMerchant,
-    simulatePay,
+    simulateInvoice,
+    simulateById,
+    createTestInvoice,
+    testApps,
+    createAppMode,
     merchantConnected,
     createApp,
     togglePlusAction,

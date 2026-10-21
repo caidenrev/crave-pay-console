@@ -1,10 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { AppWindow, Clock, Globe, Hash, QrCode, Store, type LucideIcon } from "lucide-react";
 import { renderAvatar } from "../../art";
-import type { ConsoleOrg, ConsoleUser } from "../../../lib/consoleApi";
+import { errorText, type ConsoleOrg, type ConsoleUser } from "../../../lib/consoleApi";
 import { dateTime, rupiah, type Invoice, type Merchant } from "../../../lib/data";
 import { MERCHANT_STATUS_LABEL } from "../constants";
-import { primaryBtn, softBlueBtn } from "../styles";
+import { primaryBtn, softBlueBtn, softBtn } from "../styles";
 import { CodeBlock, Modal, ModalHeading, ModeTag, StatusPill } from "../ui";
 
 const rowBorder = " border-b border-dashed border-[#E2E8F0]";
@@ -137,14 +137,28 @@ export function InvoiceDetailModal({
   appName,
   merchantName,
   onClose,
-  onSimulatePay,
+  onSimulate,
 }: {
   invoice: Invoice;
   appName: string;
   merchantName: string;
   onClose: () => void;
-  onSimulatePay: () => void;
+  /** Hanya untuk tagihan mode test: simulasikan lunas / kedaluwarsa lewat gateway. */
+  onSimulate: (status: "paid" | "expired") => Promise<unknown>;
 }) {
+  const [busy, setBusy] = useState<"paid" | "expired" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const simulate = async (status: "paid" | "expired") => {
+    setBusy(status);
+    setError(null);
+    try {
+      await onSimulate(status);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(null);
+    }
+  };
   const endedAt = invoice.paidAt ? dateTime(invoice.paidAt) : dateTime(new Date(Date.parse(invoice.createdAt) + 10 * 60_000).toISOString());
   return (
     <Modal
@@ -185,11 +199,17 @@ export function InvoiceDetailModal({
           {invoice.id}
         </TimelineRow>
       </ol>
+      {error && <p className="mb-3 text-[12px] text-[#B91C1C] bg-[#FEF2F2] rounded-[12px] px-3 py-2">{error}</p>}
       <ModalActions>
         {invoice.mode === "test" && invoice.status === "pending" && (
-          <button onClick={onSimulatePay} className={softBlueBtn}>
-            Simulasikan Bayar
-          </button>
+          <>
+            <button onClick={() => void simulate("expired")} disabled={!!busy} className={softBtn}>
+              {busy === "expired" ? "Memproses…" : "Simulasikan Kedaluwarsa"}
+            </button>
+            <button onClick={() => void simulate("paid")} disabled={!!busy} className={softBlueBtn}>
+              {busy === "paid" ? "Memproses…" : "Simulasikan Bayar"}
+            </button>
+          </>
         )}
         <button onClick={onClose} className={primaryBtn}>
           Selesai
