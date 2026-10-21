@@ -9,12 +9,12 @@ import {
   MemberActionModal,
   MerchantActionModal,
   StaticQrisModal,
+  TestInvoiceModal,
 } from "./FormModals";
 
 /** Modal dashboard yang tampil sesuai state di useDashboard. Form kelola memanggil gateway. */
 export function DashboardModals({ d }: { d: DashboardState }) {
   const { selectedMerchant, selectedInvoice, revealedKey, editingApp, pendingKeyAction, staticQrisFor, webhookSecret } = d;
-  const connectedMerchants = d.merchants.filter((m) => m.status === "connected");
   return (
     <>
       {selectedMerchant && (
@@ -49,13 +49,28 @@ export function DashboardModals({ d }: { d: DashboardState }) {
           appName={d.appName(selectedInvoice.appId)}
           merchantName={d.merchantName(selectedInvoice.merchantId)}
           onClose={() => d.setSelectedInvoice(null)}
-          onSimulatePay={() => d.simulatePay(selectedInvoice)}
+          onSimulate={(status) => d.simulateInvoice(selectedInvoice, status)}
         />
       )}
 
       {d.isConnectOpen && <ConnectMerchantModal api={d.api} onClose={() => d.setIsConnectOpen(false)} onConnected={d.merchantConnected} />}
 
-      {d.isCreateAppOpen && <CreateAppModal merchants={connectedMerchants} onClose={() => d.setIsCreateAppOpen(false)} onCreate={d.createApp} />}
+      {d.isCreateAppOpen && (
+        <CreateAppModal merchants={d.merchants} initialMode={d.createAppMode} onClose={() => d.setIsCreateAppOpen(false)} onCreate={d.createApp} />
+      )}
+
+      {d.isTestInvoiceOpen && (
+        <TestInvoiceModal
+          apps={d.testApps}
+          onClose={() => d.setIsTestInvoiceOpen(false)}
+          onCreate={d.createTestInvoice}
+          onSimulate={d.simulateById}
+          onCreateTestApp={() => {
+            d.setIsTestInvoiceOpen(false);
+            d.openCreateApp("test");
+          }}
+        />
+      )}
 
       {revealedKey && (
         <RevealKeyModal

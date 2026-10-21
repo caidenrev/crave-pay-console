@@ -3,7 +3,7 @@
  * dengan token login Supabase. Hasilnya dipetakan ke tipe yang dipakai
  * komponen dashboard (Merchant, AppItem, Invoice), jadi tampilan tidak berubah.
  */
-import type { AppItem, AvatarType, Invoice, Merchant } from "./data";
+import type { AppItem, AvatarType, Invoice, Merchant, Mode } from "./data";
 import { GATEWAY_URL } from "./gateway";
 import { supabase } from "./supabase";
 
@@ -86,7 +86,7 @@ export type OtpResult =
   | { status: "MERCHANT_SELECTION_NEEDED"; verification_id: string; merchants: { id: string; name: string; active: boolean }[] };
 
 export interface NewAppKeys {
-  app: { id: string; name: string; merchant_id: string; client_key: string };
+  app: { id: string; name: string; merchant_id: string; client_key: string; mode: Mode };
   api_key: string;
   client_key: string;
 }
@@ -107,7 +107,14 @@ export function consoleActions(orgId: string) {
       request<{ success: boolean }>("POST", `merchants/${encodeURIComponent(merchantId)}/disconnect`, orgId),
     /** Hapus merchant dari organisasi (ditolak bila masih dipakai aplikasi). */
     releaseMerchant: (merchantId: string) => request<{ success: boolean }>("DELETE", `merchants/${encodeURIComponent(merchantId)}`, orgId),
-    createApp: (name: string, merchantId: string) => request<NewAppKeys>("POST", "apps", orgId, { name, merchant_id: merchantId }),
+    createApp: (name: string, merchantId: string, mode: Mode) =>
+      request<NewAppKeys>("POST", "apps", orgId, { name, merchant_id: merchantId, mode }),
+    /** Tagihan uji dari aplikasi mode test (QR palsu, tidak bisa dibayar sungguhan). */
+    testInvoice: (appId: string, amount: number) =>
+      request<TestInvoice>("POST", `apps/${encodeURIComponent(appId)}/test-invoice`, orgId, { amount }),
+    /** Simulasikan tagihan test lunas / kedaluwarsa; webhook tetap terkirim. */
+    simulate: (appId: string, invoiceId: string, status: "paid" | "expired") =>
+      request<RawInvoice>("POST", `apps/${encodeURIComponent(appId)}/invoices/${encodeURIComponent(invoiceId)}/simulate`, orgId, { status }),
     renameApp: (appId: string, name: string) => request<{ name: string }>("PATCH", `apps/${encodeURIComponent(appId)}`, orgId, { name }),
     deleteApp: (appId: string) => request<{ success: boolean }>("DELETE", `apps/${encodeURIComponent(appId)}`, orgId),
     rollSecret: (appId: string) => request<{ api_key: string }>("POST", `apps/${encodeURIComponent(appId)}/secret-key`, orgId),
@@ -120,6 +127,16 @@ export function consoleActions(orgId: string) {
 }
 
 export type ConsoleActions = ReturnType<typeof consoleActions>;
+
+export interface TestInvoice {
+  id: string;
+  order_id: string;
+  amount: number;
+  status: Invoice["status"];
+  expires_at: string;
+  qris_image_base64?: string;
+  redirect_url?: string;
+}
 
 export type MemberRole = ConsoleOrg["role"];
 
@@ -170,9 +187,10 @@ interface RawApp {
   client_key: string;
   webhook_url: string;
   created_at: string;
+  mode?: Mode;
 }
 
-interface RawInvoice {
+export interface RawInvoice {
   id: string;
   app_id: string;
   merchant_id: string;
@@ -182,6 +200,7 @@ interface RawInvoice {
   created_at: string;
   paid_at?: string;
   transaction_id?: string;
+  mode?: Mode;
 }
 
 const toMerchant = (m: RawMerchant, i: number, orgName: string): Merchant => ({
@@ -204,7 +223,7 @@ const toApp = (a: RawApp): AppItem => ({
   id: a.id,
   name: a.name,
   merchantId: a.merchant_id,
-  mode: "live", // gateway belum membedakan test/live
+  mode: a.mode ?? "live",
   keyPreview: "", // gateway hanya menyimpan hash secret key
   clientKey: a.client_key,
   createdAt: a.created_at,
@@ -222,7 +241,7 @@ const toInvoice = (v: RawInvoice): Invoice => ({
   createdAt: v.created_at,
   paidAt: v.paid_at ?? null,
   transactionId: v.transaction_id ?? null,
-  mode: "live",
+  mode: v.mode ?? "live",
 });
 
 /** Muat semua data dashboard untuk org pertama pengguna. */

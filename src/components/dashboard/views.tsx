@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Briefcase, Building2, ChevronRight, Info, KeyRound, Palette, QrCode, Wallet } from "lucide-react";
+import { Briefcase, Building2, ChevronRight, FlaskConical, Info, KeyRound, Palette, QrCode, Wallet } from "lucide-react";
 import { rupiah, rupiahShort } from "../../lib/data";
 import { BarsCard, KpiCard } from "./cards";
 import { primaryBtn, softBtn, panelClass } from "./styles";
@@ -14,6 +14,12 @@ const API_SAMPLE = `curl -X POST https://crave-payment-services-57oz.vercel.app/
   -H "Authorization: Bearer $CRAVEPAY_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"order_id":"INV-001","amount":25000,"expires_in_minutes":10}'`;
+
+const TEST_SAMPLE = `# tagihan dari aplikasi test (secret key pgk_test_…) memakai QR palsu
+curl -X POST https://crave-payment-services-57oz.vercel.app/api/v2/invoices/$INVOICE_ID/simulate \\
+  -H "Authorization: Bearer $CRAVEPAY_TEST_SECRET_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"status":"paid"}'   # atau "expired"`;
 
 const codeClass = "font-mono bg-[#F3F6FA] px-1.5 py-0.5 rounded";
 
@@ -121,7 +127,7 @@ export function ApiKeysView({ d }: ViewProps) {
       <div className={panelClass}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <h2 className="text-[16px] font-bold text-[#0F172A]">Aplikasi & API Key</h2>
-          <button className={`${primaryBtn} inline-flex items-center gap-2`} onClick={d.openCreateApp}>
+          <button className={`${primaryBtn} inline-flex items-center gap-2`} onClick={() => d.openCreateApp()}>
             <KeyRound className="w-4 h-4" /> Buat API key
           </button>
         </div>
@@ -170,6 +176,31 @@ export function ApiKeysView({ d }: ViewProps) {
           </li>
         </ol>
         <CodeBlock code={API_SAMPLE} />
+      </div>
+
+      <div className={panelClass}>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
+          <h2 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
+            <FlaskConical className="w-4 h-4 text-[#D97706]" /> Uji tanpa uang sungguhan
+          </h2>
+          <div className="flex gap-2">
+            {d.testApps.length === 0 ? (
+              <button className={softBtn} onClick={() => d.openCreateApp("test")}>
+                Buat aplikasi test
+              </button>
+            ) : (
+              <button className={softBtn} onClick={d.openTestInvoice}>
+                Buat tagihan uji
+              </button>
+            )}
+          </div>
+        </div>
+        <p className="text-[12.5px] text-[#64748B] mb-4">
+          Aplikasi <strong className="text-[#0F172A]">mode test</strong> memakai key <code className={codeClass}>pgk_test_…</code>. QR-nya palsu (tidak bisa dibayar),
+          status tidak dicek ke Shopee, dan pembayaran disimulasikan dari console atau API. Webhook tetap terkirim dengan{" "}
+          <code className={codeClass}>"mode": "test"</code>, jadi alur integrasimu bisa diuji dari awal sampai akhir.
+        </p>
+        <CodeBlock code={TEST_SAMPLE} />
       </div>
     </>
   );
