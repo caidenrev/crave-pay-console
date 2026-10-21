@@ -7,7 +7,7 @@ import { defaultTheme, type CheckoutTheme } from "./checkoutTheme";
 export const GATEWAY_URL = String(import.meta.env.VITE_GATEWAY_URL || "https://crave-payment-services-57oz.vercel.app").replace(/\/+$/, "");
 
 /** Bentuk tema yang disimpan gateway (snake_case). */
-interface GatewayTheme {
+export interface GatewayTheme {
   display_name?: string;
   logo_text?: string;
   logo_url?: string;
@@ -39,7 +39,7 @@ export interface CheckoutView {
 export type CheckoutResult = { ok: true; view: CheckoutView } | { ok: false; reason: "not_found" | "unauthorized" | "network" | "server" };
 
 /** Tema gateway digabung ke tema bawaan; isian kosong memakai nilai bawaan. */
-function toTheme(merchantName: string, t: GatewayTheme | null): CheckoutTheme {
+export function toTheme(merchantName: string, t: GatewayTheme | null): CheckoutTheme {
   const base = defaultTheme(merchantName || "Crave Pay");
   if (!t) return base;
   return {
@@ -56,6 +56,24 @@ function toTheme(merchantName: string, t: GatewayTheme | null): CheckoutTheme {
     showWallets: t.show_wallets ?? base.showWallets,
     showOrderId: t.show_order_id ?? base.showOrderId,
     showCancel: t.show_cancel ?? base.showCancel,
+  };
+}
+
+/** Tema console → bentuk yang disimpan gateway. */
+export function fromTheme(t: CheckoutTheme): GatewayTheme {
+  return {
+    display_name: t.displayName.trim(),
+    logo_text: t.logoText.trim(),
+    logo_url: t.logoUrl.trim(),
+    brand_color: t.brandColor.trim(),
+    appearance: t.appearance,
+    corner: t.corner,
+    layout: t.layout,
+    headline: t.headline.trim(),
+    show_timer: t.showTimer,
+    show_wallets: t.showWallets,
+    show_order_id: t.showOrderId,
+    show_cancel: t.showCancel,
   };
 }
 
