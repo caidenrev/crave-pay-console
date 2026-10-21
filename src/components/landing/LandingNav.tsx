@@ -1,13 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, LayoutGroup, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { navItems } from "../../content/landing";
-import { scrollToTarget } from "../../lib/smoothScroll";
 import { CraveLogo } from "./CraveLogo";
 
-/** Section dianggap aktif bila bagian atasnya sudah melewati garis ini. */
-const SPY_LINE = 140;
 const ACCENT = "#2D3FE7";
 
 const floatingShadow =
@@ -37,32 +34,18 @@ function MenuToggle({ open, onClick }: { open: boolean; onClick: () => void }) {
  * sorotan yang mengikuti kursor; di ponsel menu besar bernomor.
  */
 export const LandingNav: React.FC = () => {
+  const location = useLocation();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [active, setActive] = useState(0);
 
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 20));
 
-  // scroll spy: nomor menu aktif mengikuti section yang sedang dibaca
-  useEffect(() => {
-    const onScroll = () => {
-      let current = 0;
-      navItems.forEach((item, i) => {
-        const el = document.querySelector(item.href);
-        if (el && el.getBoundingClientRect().top <= SPY_LINE) current = i;
-      });
-      setActive(current);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const go = (href: string) => {
-    setMobileOpen(false);
-    scrollToTarget(href);
+  /** Cek menu aktif: '/' hanya cocok persis; rute lain cocok jika persis atau berawalan 'to/' */
+  const isItemActive = (to: string) => {
+    if (to === "/") return location.pathname === "/";
+    return location.pathname === to || location.pathname.startsWith(to + "/");
   };
 
   return (
@@ -93,33 +76,32 @@ export const LandingNav: React.FC = () => {
 
             <nav aria-label="Navigasi halaman" onMouseLeave={() => setHovered(null)} className="absolute inset-0 flex items-center justify-center gap-1 text-[13px]">
               <LayoutGroup>
-                {navItems.map((item, i) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onMouseEnter={() => setHovered(i)}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      go(item.href);
-                    }}
-                    aria-current={active === i ? "true" : undefined}
-                    className="relative px-4 py-2 z-10"
-                  >
-                    {hovered === i && (
-                      <motion.span
-                        layoutId="cp-nav-hover"
-                        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                        className={`absolute inset-0 rounded-full -z-10 ${scrolled ? "bg-[#EEF1FF]" : "bg-white/70"}`}
-                      />
-                    )}
-                    <span className="relative flex items-start">
-                      <span className={`font-black uppercase tracking-tight ${active === i ? "text-[#0F172A]" : "text-[#334155]"}`}>{item.label}</span>
-                      <span className="text-[10px] font-bold ml-0.5 mt-0.5" style={{ color: active === i || scrolled ? ACCENT : "#94A3B8" }}>
-                        {num(i)}
+                {navItems.map((item, i) => {
+                  const active = isItemActive(item.to);
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onMouseEnter={() => setHovered(i)}
+                      aria-current={active ? "page" : undefined}
+                      className="relative px-4 py-2 z-10"
+                    >
+                      {hovered === i && (
+                        <motion.span
+                          layoutId="cp-nav-hover"
+                          transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                          className={`absolute inset-0 rounded-full -z-10 ${scrolled ? "bg-[#EEF1FF]" : "bg-white/70"}`}
+                        />
+                      )}
+                      <span className="relative flex items-start">
+                        <span className={`font-black uppercase tracking-tight ${active ? "text-[#0F172A]" : "text-[#334155]"}`}>{item.label}</span>
+                        <span className="text-[10px] font-bold ml-0.5 mt-0.5" style={{ color: active || scrolled ? ACCENT : "#94A3B8" }}>
+                          {num(i)}
+                        </span>
                       </span>
-                    </span>
-                  </a>
-                ))}
+                    </Link>
+                  );
+                })}
               </LayoutGroup>
             </nav>
 
@@ -176,31 +158,42 @@ export const LandingNav: React.FC = () => {
                     exit="hidden"
                     variants={{ visible: { transition: { staggerChildren: 0.07 } }, hidden: { transition: { staggerChildren: 0.04, staggerDirection: -1 } } }}
                   >
-                    {navItems.map((item, i) => (
-                      <motion.a
-                        key={item.href}
-                        href={item.href}
-                        variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } } }}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          go(item.href);
-                        }}
-                        className="flex items-start py-1.5 text-[#0F172A] hover:text-[#2D3FE7] transition-colors"
-                      >
-                        <span className="text-[34px] sm:text-[44px] font-black uppercase tracking-tighter leading-none">{item.label}</span>
-                        <span className="text-[13px] font-semibold ml-1 mt-1" style={{ color: ACCENT }}>
-                          {num(i)}
-                        </span>
-                      </motion.a>
-                    ))}
+                    {navItems.map((item, i) => {
+                      const active = isItemActive(item.to);
+                      return (
+                        <motion.div
+                          key={item.to}
+                          variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } } }}
+                        >
+                          <Link
+                            to={item.to}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-start py-1.5 text-[#0F172A] hover:text-[#2D3FE7] transition-colors"
+                          >
+                            <span className="text-[34px] sm:text-[44px] font-black uppercase tracking-tighter leading-none">{item.label}</span>
+                            <span className="text-[13px] font-semibold ml-1 mt-1" style={{ color: active ? ACCENT : "#94A3B8" }}>
+                              {num(i)}
+                            </span>
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
                     <motion.div
                       variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } } }}
                       className="mt-3 grid grid-cols-2 gap-2"
                     >
-                      <Link to="/masuk" className="py-2.5 rounded-full text-center text-[13px] font-bold border border-[#16325B]/30 text-[#16325B]">
+                      <Link
+                        to="/masuk"
+                        onClick={() => setMobileOpen(false)}
+                        className="py-2.5 rounded-full text-center text-[13px] font-bold border border-[#16325B]/30 text-[#16325B]"
+                      >
                         Masuk
                       </Link>
-                      <Link to="/minta-akses" className="py-2.5 rounded-full text-center text-[13px] font-bold bg-[#16325B] text-white">
+                      <Link
+                        to="/minta-akses"
+                        onClick={() => setMobileOpen(false)}
+                        className="py-2.5 rounded-full text-center text-[13px] font-bold bg-[#16325B] text-white"
+                      >
                         Minta Akses
                       </Link>
                     </motion.div>

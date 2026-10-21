@@ -55,11 +55,16 @@ const FooterLinks: React.FC = () => (
       <ul className="space-y-2.5 text-[12px] text-blue-100/65">
         {navItems.map((n) => (
           <li key={n.label}>
-            <a href={n.href} className="hover:text-white transition">
+            <Link to={n.to} className="hover:text-white transition">
               {n.label}
-            </a>
+            </Link>
           </li>
         ))}
+        <li>
+          <Link to="/#faq" className="hover:text-white transition">
+            FAQ
+          </Link>
+        </li>
         <li>
           <Link to="/dashboard" className="hover:text-white transition">
             Dashboard
@@ -101,7 +106,9 @@ export const LandingFooter: React.FC = () => (
           {["X", "IG", "In", "YT"].map((soc) => (
             <a
               key={soc}
-              href="#home"
+              href="#"
+              onClick={(e) => e.preventDefault()}
+              aria-label={soc}
               className="w-8 h-8 rounded-full bg-white/10 hover:bg-[#8EC5FF] hover:text-[#0F172A] border border-white/10 flex items-center justify-center text-[11px] font-semibold transition-colors"
             >
               {soc}
@@ -118,10 +125,10 @@ export const LandingFooter: React.FC = () => (
       <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11.5px] text-blue-100/55">
         <div>© {new Date().getFullYear()} Crave Services. Hak cipta dilindungi.</div>
         <div className="flex items-center gap-6">
-          <a href="#home" className="hover:text-white transition">
+          <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-white transition">
             Kebijakan Privasi
           </a>
-          <a href="#home" className="hover:text-white transition">
+          <a href="#" onClick={(e) => e.preventDefault()} className="hover:text-white transition">
             Syarat & Ketentuan
           </a>
         </div>
