@@ -18,15 +18,15 @@ import {
 
 export interface NavItem {
   label: string;
-  href: string;
+  to: string;
 }
 
 export const navItems: NavItem[] = [
-  { label: "Beranda", href: "#home" },
-  { label: "Tentang", href: "#about" },
-  { label: "Fitur", href: "#features" },
-  { label: "Cara kerja", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Beranda", to: "/" },
+  { label: "Tentang", to: "/tentang" },
+  { label: "Cara Kerja", to: "/cara-kerja" },
+  { label: "Solusi", to: "/solusi" },
+  { label: "Dokumentasi", to: "/dokumentasi" },
 ];
 
 /** Ikon e-wallet bertumpuk di hero (public/brands/icon). */

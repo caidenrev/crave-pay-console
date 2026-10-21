@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { BrandLogoIcon } from "../art";
 
 /**
@@ -8,7 +9,7 @@ import { BrandLogoIcon } from "../art";
 export const CraveLogo: React.FC<{ variant?: "dark" | "light"; compact?: boolean }> = ({ variant = "dark", compact = false }) => {
   const isDark = variant === "dark";
   return (
-    <a href="#home" className={`inline-flex items-center group transition-all duration-500 ${compact ? "gap-2" : "gap-2.5"}`}>
+    <Link to="/" className={`inline-flex items-center group transition-all duration-500 ${compact ? "gap-2" : "gap-2.5"}`}>
       <span
         className={`rounded-full flex items-center justify-center shadow-sm transition-all duration-500 group-hover:scale-105 ${compact ? "w-7 h-7" : "w-8 h-8"} ${
           isDark ? "bg-[#16325B]" : "bg-white"
@@ -23,6 +24,6 @@ export const CraveLogo: React.FC<{ variant?: "dark" | "light"; compact?: boolean
       >
         Crave Pay
       </span>
-    </a>
+    </Link>
   );
 };
