@@ -102,3 +102,31 @@ export async function fetchCheckout(token: string, clientKey: string, signal?: A
     },
   };
 }
+
+export interface AccessRequestInput {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  reason: string;
+  /** Jebakan bot: selalu kosong untuk manusia. */
+  website: string;
+}
+
+/** Kirim formulir "Minta akses" (publik, tanpa login). Melempar Error berisi pesan dari gateway. */
+export async function submitAccessRequest(input: AccessRequestInput): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${GATEWAY_URL}/api/v2/public/access-requests`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new Error("Tidak bisa terhubung ke server. Periksa koneksi internetmu.");
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ?? `Gagal mengirim (HTTP ${res.status})`);
+  }
+}

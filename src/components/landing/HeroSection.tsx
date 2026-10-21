@@ -13,7 +13,7 @@ const HeroIntro: React.FC = () => (
       </p>
       <div className="mt-7">
         <Link
-          to="/dashboard"
+          to="/minta-akses"
           className="inline-block bg-[#8EC5FF] hover:bg-[#7AB8FF] text-[#0F172A] font-medium text-[13.5px] px-7 py-3.5 rounded-full shadow-[0_14px_26px_-4px_rgba(110,170,255,0.8)] hover:shadow-[0_16px_30px_-3px_rgba(110,170,255,0.95)] transition-all duration-200 active:translate-y-0.5"
         >
           Mulai Sekarang

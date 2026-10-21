@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { AuthLayout, CenterLink, Notice, PasswordField, SubmitButton, TextField } from "../../auth/AuthLayout";
 import { useAuth } from "../../auth/AuthProvider";
 import { authErrorText, supabase } from "../../lib/supabase";
@@ -36,10 +36,10 @@ export default function LoginPage() {
       subtitle="Masuk untuk mengelola merchant dan transaksi QRIS-mu."
       footer={
         <>
-          Akun Crave Pay dibuat lewat undangan. Butuh akses? Hubungi{" "}
-          <a href="mailto:support@craveservices.my.id" className="font-semibold text-[#16325B] hover:underline">
-            support@craveservices.my.id
-          </a>
+          Akun Crave Pay dibuat lewat undangan. Belum punya akun?{" "}
+          <Link to="/minta-akses" className="font-semibold text-[#16325B] hover:underline">
+            Minta akses
+          </Link>
         </>
       }
     >

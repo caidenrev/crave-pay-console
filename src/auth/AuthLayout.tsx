@@ -9,7 +9,20 @@ import { BrandLogoIcon } from "../components/art";
  */
 
 /** Panel gradien + kartu putih. Di ponsel panel di atas, kartu naik dari bawah. */
-export function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
+export function AuthLayout({
+  title,
+  subtitle,
+  children,
+  footer,
+  aside = "request",
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  /** Tautan pojok panel biru: ke halaman minta akses (bawaan) atau kembali ke halaman masuk. */
+  aside?: "request" | "login";
+}) {
   return (
     <div
       className="relative min-h-screen bg-[#F1F4FA] md:flex md:items-center overflow-x-hidden text-[#0F172A] antialiased"
@@ -38,13 +51,13 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
           </p>
 
           <div className="absolute top-6 right-6 md:top-auto md:bottom-12 md:left-16 md:right-auto flex items-center gap-3 text-sm pointer-events-auto z-50">
-            <span className="hidden sm:inline text-white/85">Belum punya akun?</span>
-            <a
-              href="mailto:support@craveservices.my.id?subject=Minta%20akses%20Crave%20Pay"
+            <span className="hidden sm:inline text-white/85">{aside === "login" ? "Sudah punya akun?" : "Belum punya akun?"}</span>
+            <Link
+              to={aside === "login" ? "/masuk" : "/minta-akses"}
               className="rounded-full bg-white/20 hover:bg-white/30 text-white h-8 px-4 text-xs font-semibold inline-flex items-center transition-colors"
             >
-              Minta akses
-            </a>
+              {aside === "login" ? "Masuk" : "Minta akses"}
+            </Link>
           </div>
         </div>
       </div>
@@ -84,6 +97,9 @@ export function TextField({
   autoComplete,
   placeholder,
   autoFocus,
+  required = true,
+  inputMode,
+  maxLength,
 }: {
   id: string;
   label: string;
@@ -93,6 +109,9 @@ export function TextField({
   autoComplete?: string;
   placeholder?: string;
   autoFocus?: boolean;
+  required?: boolean;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  maxLength?: number;
 }) {
   return (
     <div>
@@ -100,7 +119,9 @@ export function TextField({
       <input
         id={id}
         type={type}
-        required
+        required={required}
+        inputMode={inputMode}
+        maxLength={maxLength}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         autoComplete={autoComplete}
@@ -108,6 +129,42 @@ export function TextField({
         autoFocus={autoFocus}
         className={inputBase}
       />
+    </div>
+  );
+}
+
+/** Kolom teks panjang bergaya sama dengan TextField. */
+export function TextAreaField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+  hint,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  maxLength?: number;
+  hint?: string;
+}) {
+  return (
+    <div>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <textarea
+        id={id}
+        required
+        rows={4}
+        value={value}
+        maxLength={maxLength}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3.5 text-[15px] text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#2F4E8C] focus:ring-4 focus:ring-[#8EC5FF]/40 transition-shadow resize-y min-h-[112px]"
+      />
+      {hint && <p className="mt-1.5 ml-1 text-[12px] text-[#64748B]">{hint}</p>}
     </div>
   );
 }

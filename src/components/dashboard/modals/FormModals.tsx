@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { ConsoleError, OTP_CHANNEL, errorText, type ConsoleActions, type Member, type MemberRole, type TestInvoice } from "../../../lib/consoleApi";
+import { ConsoleError, OTP_CHANNEL, errorText, type AccessRequest, type ConsoleActions, type Member, type MemberRole, type TestInvoice } from "../../../lib/consoleApi";
 import { rupiah, type AppItem, type Merchant, type Mode } from "../../../lib/data";
 import { ROLE_INFO, type KeyAction, type MemberAction, type MerchantAction } from "../constants";
 import { inputClass, labelClass, primaryBtn, softBtn } from "../styles";
@@ -944,6 +944,76 @@ export function MemberActionModal({
           </button>
         </FormActions>
       </form>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- permintaan akses */
+
+/** Setujui permintaan akses: buat organisasi baru milik pemohon dan undang sebagai owner. */
+export function ApproveAccessModal({
+  request,
+  onClose,
+  onApprove,
+}: {
+  request: AccessRequest;
+  onClose: () => void;
+  onApprove: (orgName: string) => Promise<void>;
+}) {
+  const [orgName, setOrgName] = useState(request.company || request.name);
+  const { busy, error, run } = useAction();
+  const valid = orgName.trim().length >= 2 && orgName.trim().length <= 80;
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Setujui permintaan akses" subtitle={request.email} />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) void run(() => onApprove(orgName.trim()));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="aa-org" label="Nama organisasi baru" hint="Pemohon menjadi owner organisasi ini dan tidak bisa melihat merchant organisasimu.">
+          <input id="aa-org" autoFocus maxLength={80} value={orgName} onChange={(e) => setOrgName(e.target.value)} className={inputClass} />
+        </Field>
+        <p className="text-[12px] text-[#334155] bg-[#F3F6FA] rounded-[12px] px-3 py-2.5 leading-relaxed">
+          Email undangan dikirim ke <strong>{request.email}</strong> untuk membuat password. Setelah masuk, pemohon bisa menghubungkan merchant ShopeePay dan membuat API key sendiri.
+        </p>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!valid}>
+            Setujui &amp; kirim undangan
+          </SubmitBtn>
+        </FormActions>
+      </form>
+    </Modal>
+  );
+}
+
+export function RejectAccessModal({ request, onClose, onReject }: { request: AccessRequest; onClose: () => void; onReject: () => Promise<void> }) {
+  const { busy, error, run } = useAction();
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Tolak permintaan akses?" subtitle={request.email} />}>
+      {error && <ErrorNote>{error}</ErrorNote>}
+      <p className="text-[12.5px] text-[#334155] leading-relaxed">
+        Permintaan dipindahkan ke riwayat "Ditolak". Tidak ada email yang dikirim ke pemohon; kalau perlu, balas lewat email atau WhatsApp-nya.
+      </p>
+      <FormActions>
+        <button type="button" onClick={onClose} className={softBtn}>
+          Batal
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void run(onReject)}
+          className="px-4 py-2 rounded-[12px] bg-[#DC2626] text-white text-[12.5px] font-bold hover:bg-[#B91C1C] transition-colors cursor-pointer shadow-sm disabled:opacity-50 inline-flex items-center gap-2"
+        >
+          {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+          Tolak
+        </button>
+      </FormActions>
     </Modal>
   );
 }

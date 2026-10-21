@@ -12,6 +12,7 @@ import CheckoutPage from "./pages/CheckoutPage";
 import LoginPage from "./pages/auth/LoginPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import SetPasswordPage from "./pages/auth/SetPasswordPage";
+import RequestAccessPage from "./pages/auth/RequestAccessPage";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -23,6 +24,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/masuk" element={<LoginPage />} />
           <Route path="/lupa-password" element={<ForgotPasswordPage />} />
           <Route path="/atur-password" element={<SetPasswordPage />} />
+          <Route path="/minta-akses" element={<RequestAccessPage />} />
           <Route
             path="/dashboard"
             element={
