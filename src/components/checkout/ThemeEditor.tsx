@@ -190,7 +190,7 @@ export function ThemeEditor({ theme, onChange }: { theme: CheckoutTheme; onChang
       <Section title="Elemen">
         <div className="-my-2">
           <Toggle label="Hitung mundur & sisa waktu" checked={theme.showTimer} onChange={(v) => set("showTimer", v)} />
-          <Toggle label="Daftar e-wallet" checked={theme.showWallets} onChange={(v) => set("showWallets", v)} />
+          <Toggle label="Langkah pilih e-wallet (GoPay, OVO, DANA, ShopeePay)" checked={theme.showWallets} onChange={(v) => set("showWallets", v)} />
           <Toggle label="Nomor order" checked={theme.showOrderId} onChange={(v) => set("showOrderId", v)} />
           <Toggle label="Tombol batalkan" checked={theme.showCancel} onChange={(v) => set("showCancel", v)} />
         </div>

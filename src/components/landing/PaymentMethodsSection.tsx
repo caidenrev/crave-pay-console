@@ -1,5 +1,6 @@
 import React from "react";
 import { paymentBrands } from "../../content/landing";
+import { WalletLogo } from "../brands";
 
 export const PaymentMethodsSection: React.FC = () => (
   <section className="bg-white pt-16 pb-10">
@@ -10,12 +11,12 @@ export const PaymentMethodsSection: React.FC = () => (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
         {paymentBrands.map((b) => (
           <div
-            key={b.label}
+            key={b.id}
             className={`h-[74px] rounded-2xl bg-white border border-gray-100 shadow-[0_6px_24px_rgba(0,0,0,0.03)] flex items-center justify-center px-6 hover:border-gray-200 transition ${
-              b.wide ? "col-span-2 sm:col-span-1" : ""
+              "wide" in b && b.wide ? "col-span-2 sm:col-span-1" : ""
             }`}
           >
-            <span className={`text-[24px] select-none ${b.cls}`}>{b.label}</span>
+            <WalletLogo id={b.id} className={b.h} />
           </div>
         ))}
       </div>

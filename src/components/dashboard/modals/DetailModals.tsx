@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { AppWindow, Clock, Globe, Hash, QrCode, Store, type LucideIcon } from "lucide-react";
-import { renderAvatar } from "../../art";
+import { MerchantIcon } from "../../brands";
 import { errorText, type ConsoleOrg, type ConsoleUser } from "../../../lib/consoleApi";
 import { dateTime, rupiah, type Invoice, type Merchant } from "../../../lib/data";
 import { MERCHANT_STATUS_LABEL } from "../constants";
@@ -71,7 +71,7 @@ export function MerchantDetailModal({
       onClose={onClose}
       title={
         <div className="flex items-center gap-3">
-          {renderAvatar(merchant.avatarType)}
+          <MerchantIcon provider={merchant.provider} size={44} />
           <div className="min-w-0">
             <h3 className="text-[17px] font-extrabold text-[#0F172A]">{merchant.name}</h3>
             <p className="text-[12.5px] font-medium text-[#64748B] truncate">

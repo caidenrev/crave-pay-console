@@ -29,11 +29,8 @@ export const navItems: NavItem[] = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export const heroWallets = [
-  { t: "Go", bg: "bg-[#00AED6]" },
-  { t: "OVO", bg: "bg-[#4C3494]" },
-  { t: "DANA", bg: "bg-[#118EEA]" },
-];
+/** Ikon e-wallet bertumpuk di hero (public/brands/icon). */
+export const heroWallets = ["gopay", "ovo", "dana", "shopeepay"] as const;
 
 export const heroStats = [
   { value: "Rp0", label: "Potongan per transaksi" },
@@ -41,13 +38,14 @@ export const heroStats = [
   { value: "1 : 1", label: "Satu bayar, satu tagihan" },
 ];
 
+/** Logo lengkap di baris metode pembayaran (public/brands/logo). */
 export const paymentBrands = [
-  { label: "QRIS", cls: "text-[#E3161D] font-black tracking-tight" },
-  { label: "GoPay", cls: "text-[#00AED6] font-extrabold" },
-  { label: "OVO", cls: "text-[#4C3494] font-black tracking-wide" },
-  { label: "DANA", cls: "text-[#118EEA] font-extrabold" },
-  { label: "ShopeePay", cls: "text-[#EE4D2D] font-extrabold", wide: true },
-];
+  { id: "qris", h: "h-7" },
+  { id: "gopay", h: "h-7" },
+  { id: "ovo", h: "h-7" },
+  { id: "dana", h: "h-7" },
+  { id: "shopeepay", h: "h-9", wide: true },
+] as const;
 
 export const aboutPoints: { icon: LucideIcon; title: string; body: string }[] = [
   { icon: ShieldCheck, title: "Aman sejak awal", body: "Sesi Shopee terenkripsi, API key disimpan sebagai hash, dan OTP tidak pernah disimpan." },

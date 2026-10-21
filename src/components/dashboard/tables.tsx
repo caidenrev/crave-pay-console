@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Calendar, Eye, EyeOff, Lock, MoreHorizontal, Pencil, RefreshCw, Trash2 } from "lucide-react";
-import { renderAvatar } from "../art";
+import { MerchantIcon } from "../brands";
 import { dateTime, pct, rupiah, rupiahShort, timeAgo, type AppItem, type Invoice, type Merchant } from "../../lib/data";
 import { CopyButton, MerchantStatusPill, ModeTag, StatusPill } from "./ui";
 
@@ -133,7 +133,7 @@ export function MerchantTable({
         <ClickableRow key={m.id} onOpen={() => onOpen(m)}>
           <td className="py-3.5 pr-2">
             <div className="flex items-center gap-2.5">
-              {renderAvatar(m.avatarType)}
+              <MerchantIcon provider={m.provider} />
               <div>
                 <div className="text-[13px] font-bold text-[#0F172A] group-hover:text-[#2D3FE7] transition-colors leading-tight">{m.name}</div>
                 <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5">{m.handle}</div>

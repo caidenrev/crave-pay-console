@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { heroStats, heroWallets } from "../../content/landing";
+import { WalletIcon } from "../brands";
 import { IsoCardStack } from "./IsoCardStack";
 import { LandingNav } from "./LandingNav";
 import { TileGridBackground } from "./TileGridBackground";
@@ -23,13 +24,8 @@ const HeroIntro: React.FC = () => (
 
     <div className="mt-16 lg:mt-44 flex items-center gap-4">
       <div className="flex items-center -space-x-3" aria-hidden="true">
-        {heroWallets.map((w) => (
-          <span
-            key={w.t}
-            className={`w-12 h-12 rounded-full border-[2.5px] border-white shadow-md ${w.bg} text-white text-[10.5px] font-extrabold flex items-center justify-center`}
-          >
-            {w.t}
-          </span>
+        {heroWallets.map((id) => (
+          <WalletIcon key={id} id={id} size={48} className="border-[2.5px] border-white shadow-md bg-white" />
         ))}
       </div>
       <div>
