@@ -5,17 +5,21 @@ import { NAV_ITEMS } from "./constants";
 import { roundIconBtn } from "./styles";
 import type { DashboardState } from "./useDashboard";
 
-/** Bar atas berbentuk L: logo + menu tab, lalu baris avatar tim dan tombol cepat. */
+/**
+ * Bar atas berbentuk L: logo + menu tab, lalu baris avatar tim dan tombol cepat.
+ * Bentuk L (melebar ke kolom tengah) hanya mulai xl; di bawahnya bar selebar
+ * kolom kiri supaya tidak menimpa kartu di kolom tengah.
+ */
 export function TopBar({ d }: { d: DashboardState }) {
   return (
     <div className="relative z-20">
-      <div className="bg-white rounded-t-[24px] rounded-r-[24px] lg:w-[638px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-shadow relative">
+      <div className="bg-white rounded-t-[24px] rounded-r-[24px] xl:w-[638px] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 card-shadow relative">
         <Link to="/" className="flex items-center gap-2.5 pr-2">
           <BrandLogoIcon />
           <span className="text-[18px] font-extrabold tracking-tight text-[#0F172A]">Crave Pay</span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2 flex-wrap" aria-label="Menu utama">
+        <nav className="flex items-center gap-0.5 flex-wrap xl:flex-nowrap" aria-label="Menu utama">
           {NAV_ITEMS.map((item) => {
             const isActive = d.activeNav === item;
             return (
@@ -23,7 +27,7 @@ export function TopBar({ d }: { d: DashboardState }) {
                 key={item}
                 onClick={() => d.setActiveNav(item)}
                 aria-current={isActive ? "page" : undefined}
-                className={`px-3.5 py-2 rounded-[11px] text-[13px] transition-all duration-150 cursor-pointer ${
+                className={`px-3 py-2 rounded-[11px] text-[13px] whitespace-nowrap transition-all duration-150 cursor-pointer ${
                   isActive
                     ? "bg-[#2D3FE7] text-white font-semibold shadow-[0_4px_12px_rgba(45,63,231,0.3)]"
                     : "text-[#334155] hover:text-[#0F172A] hover:bg-[#F3F6FA] font-medium"
@@ -36,8 +40,8 @@ export function TopBar({ d }: { d: DashboardState }) {
         </nav>
       </div>
 
-      <div className="bg-white rounded-b-[24px] rounded-tr-[24px] lg:rounded-tr-none w-full pt-3 pb-4 px-5 flex items-center justify-between card-shadow relative">
-        <svg className="hidden lg:block absolute -top-[1px] -right-[24px] w-[25px] h-[25px] pointer-events-none text-white" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+      <div className="bg-white rounded-b-[24px] rounded-tr-[24px] xl:rounded-tr-none w-full pt-3 pb-4 px-5 flex items-center justify-between card-shadow relative">
+        <svg className="hidden xl:block absolute -top-[1px] -right-[24px] w-[25px] h-[25px] pointer-events-none text-white" viewBox="0 0 25 25" fill="none" aria-hidden="true">
           <path d="M0 0 H25 C11 0 0 11 0 25 V0 Z" fill="currentColor" />
         </svg>
 
