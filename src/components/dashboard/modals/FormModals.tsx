@@ -462,15 +462,17 @@ export function CreateAppModal({
 }) {
   const [name, setName] = useState("");
   const [mode, setMode] = useState<Mode>(initialMode);
-  // live hanya ke merchant yang terhubung; test boleh merchant mana pun milik org
-  const choices = mode === "live" ? merchants.filter((m) => m.status === "connected") : merchants;
-  const [merchantId, setMerchantId] = useState(choices[0]?.id ?? "");
-  const validMerchant = choices.some((m) => m.id === merchantId);
+  // live hanya ke merchant yang terhubung; test boleh merchant mana pun milik org,
+  // atau "" = merchant sandbox (dibuat otomatis oleh gateway)
+  const choicesFor = (m: Mode) => (m === "live" ? merchants.filter((x) => x.status === "connected") : merchants);
+  const choices = choicesFor(mode);
+  const [merchantId, setMerchantId] = useState(initialMode === "test" ? "" : (choices[0]?.id ?? ""));
+  const validMerchant = mode === "test" ? merchantId === "" || choices.some((m) => m.id === merchantId) : choices.some((m) => m.id === merchantId);
   const { busy, error, run } = useAction();
   const pickMode = (m: Mode) => {
     setMode(m);
-    const next = m === "live" ? merchants.filter((x) => x.status === "connected") : merchants;
-    if (!next.some((x) => x.id === merchantId)) setMerchantId(next[0]?.id ?? "");
+    if (m === "test") setMerchantId("");
+    else if (!choicesFor(m).some((x) => x.id === merchantId)) setMerchantId(choicesFor(m)[0]?.id ?? "");
   };
   return (
     <Modal onClose={onClose} title={<ModalHeading title="Buat API Key" subtitle="Satu merchant bisa dipakai banyak aplikasi atau proyek." />}>
@@ -508,8 +510,9 @@ export function CreateAppModal({
           />
         </Field>
         <Field id="ca-merchant" label={mode === "test" ? "Merchant (untuk nama & tema checkout)" : "Merchant penerima pembayaran"}>
-          {choices.length ? (
+          {mode === "test" || choices.length ? (
             <select id="ca-merchant" value={merchantId} onChange={(e) => setMerchantId(e.target.value)} className={`${inputClass} font-semibold`}>
+              {mode === "test" && <option value="">Sandbox (tanpa merchant)</option>}
               {choices.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -1069,6 +1072,39 @@ export function RejectAccessModal({ request, onClose, onReject }: { request: Acc
           Tolak
         </button>
       </FormActions>
+    </Modal>
+  );
+}
+
+/* --------------------------------------------------------------- organisasi */
+
+/** Buat organisasi baru; setelah berhasil console pindah ke organisasi itu. */
+export function CreateOrgModal({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string) => Promise<void> }) {
+  const [name, setName] = useState("");
+  const { busy, error, run } = useAction();
+  const valid = name.trim().length >= 2 && name.trim().length <= 80;
+  return (
+    <Modal onClose={onClose} title={<ModalHeading title="Buat organisasi" subtitle="Pisahkan usaha atau klien yang berbeda; kamu jadi owner-nya." />}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (valid) void run(() => onCreate(name.trim()));
+        }}
+        className="space-y-3.5"
+      >
+        {error && <ErrorNote>{error}</ErrorNote>}
+        <Field id="co-name" label="Nama organisasi" hint="Merchant, API key, tim, dan transaksi tiap organisasi terpisah.">
+          <input id="co-name" autoFocus maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="cth. Toko Budi" className={inputClass} />
+        </Field>
+        <FormActions>
+          <button type="button" onClick={onClose} className={softBtn}>
+            Batal
+          </button>
+          <SubmitBtn busy={busy} disabled={!valid}>
+            Buat organisasi
+          </SubmitBtn>
+        </FormActions>
+      </form>
     </Modal>
   );
 }

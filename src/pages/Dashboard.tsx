@@ -10,7 +10,7 @@ import { RightColumn } from "../components/dashboard/RightColumn";
 import { TeamView } from "../components/dashboard/TeamView";
 import { useDashboard } from "../components/dashboard/useDashboard";
 import { AnalyticsView, ApiKeysView, MerchantsView, OverviewView, TransactionsView } from "../components/dashboard/views";
-import { loadConsole, type ConsoleData, type ConsoleLoad } from "../lib/consoleApi";
+import { createOrg, errorText, loadConsole, rememberOrg, type ConsoleData, type ConsoleLoad } from "../lib/consoleApi";
 
 /*
  * Dashboard Crave Pay: tiga kolom (kiri 300px, tengah fleksibel, kanan 330px).
@@ -32,8 +32,10 @@ export default function Dashboard() {
       <StateScreen
         tone="info"
         title="Akun belum tergabung organisasi"
-        body={`${load.user.email} sudah masuk, tapi belum menjadi anggota organisasi mana pun. Minta pemilik organisasi mengundangmu.`}
-      />
+        body={`${load.user.email} sudah masuk, tapi belum menjadi anggota organisasi mana pun. Buat organisasi sendiri, atau minta pemilik organisasi mengundangmu.`}
+      >
+        <NewOrgForm onCreated={reload} />
+      </StateScreen>
     );
   return <DashboardView data={load.data} />;
 }
@@ -71,7 +73,66 @@ function DashboardView({ data }: { data: ConsoleData }) {
 }
 
 /** Layar status (gagal memuat / belum punya organisasi) bergaya dashboard. */
-function StateScreen({ tone, title, body, onRetry }: { tone: "error" | "info"; title: string; body: string; onRetry?: () => void }) {
+/** Formulir singkat membuat organisasi pertama. */
+function NewOrgForm({ onCreated }: { onCreated: () => void }) {
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const valid = name.trim().length >= 2;
+  return (
+    <form
+      className="mt-5 text-left space-y-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!valid) return;
+        setBusy(true);
+        setError(null);
+        try {
+          const res = await createOrg(name.trim());
+          rememberOrg(res.org.id);
+          onCreated();
+        } catch (err) {
+          setError(errorText(err));
+          setBusy(false);
+        }
+      }}
+    >
+      <label htmlFor="new-org" className="block text-[12px] font-bold text-[#334155]">
+        Nama organisasi / usaha
+      </label>
+      <input
+        id="new-org"
+        value={name}
+        maxLength={80}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="cth. Toko Budi"
+        className="w-full rounded-[12px] bg-[#F3F6FA] px-3.5 py-2.5 text-[13px] font-medium text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#2D3FE7]"
+      />
+      {error && <p className="text-[12px] text-[#B91C1C]">{error}</p>}
+      <button
+        type="submit"
+        disabled={!valid || busy}
+        className="w-full py-2.5 rounded-[12px] bg-[#2D3FE7] hover:bg-[#1E2FD6] text-white text-[13px] font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {busy ? "Membuat…" : "Buat organisasi"}
+      </button>
+    </form>
+  );
+}
+
+function StateScreen({
+  tone,
+  title,
+  body,
+  onRetry,
+  children,
+}: {
+  tone: "error" | "info";
+  title: string;
+  body: string;
+  onRetry?: () => void;
+  children?: React.ReactNode;
+}) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const Icon = tone === "error" ? AlertCircle : Building2;
@@ -83,6 +144,7 @@ function StateScreen({ tone, title, body, onRetry }: { tone: "error" | "info"; t
         </span>
         <h1 className="text-[18px] font-extrabold text-[#0F172A] mt-4">{title}</h1>
         <p className="text-[13px] text-[#64748B] leading-relaxed mt-1.5">{body}</p>
+        {children}
         <div className="mt-6 flex flex-col gap-2">
           {onRetry && (
             <button onClick={onRetry} className="w-full py-2.5 rounded-[12px] bg-[#2D3FE7] hover:bg-[#1E2FD6] text-white text-[13px] font-bold cursor-pointer">
