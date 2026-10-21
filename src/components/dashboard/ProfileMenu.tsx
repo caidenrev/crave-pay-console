@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 import { ChevronDown } from "lucide-react";
 import { OwnerAvatar } from "../art";
+import { rememberOrg } from "../../lib/consoleApi";
 import type { DashboardState } from "./useDashboard";
 
 /** Tombol profil pemilik di kolom kanan dengan menu tarik-turun. */
@@ -28,9 +29,35 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
       </button>
       {d.isProfileOpen && (
         <div className="absolute right-0 top-[calc(100%+8px)] z-30 w-full bg-white rounded-[16px] p-2 card-shadow border border-[#E2E8F0] animate-fade-in">
-          <div className="px-3 py-2 text-[11.5px] text-[#64748B]">
-            Organisasi: <b className="text-[#0F172A]">{d.org.name}</b> · <span className="capitalize">{d.org.role}</span>
-          </div>
+          {d.orgs.length > 1 ? (
+            <div className="px-1 pb-1.5 mb-1 border-b border-[#F1F5F9]">
+              <div className="px-2 py-1.5 text-[11px] font-bold text-[#94A3B8] uppercase tracking-wide">Organisasi</div>
+              {d.orgs.map((o) => {
+                const active = o.id === d.org.id;
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    disabled={active}
+                    onClick={() => {
+                      rememberOrg(o.id);
+                      window.location.reload();
+                    }}
+                    className={`w-full flex items-center justify-between gap-2 px-2 py-2 rounded-[10px] text-left text-[12.5px] ${
+                      active ? "bg-[#EEF1FF] text-[#2D3FE7] font-bold cursor-default" : "font-semibold text-[#0F172A] hover:bg-[#F3F6FA] cursor-pointer"
+                    }`}
+                  >
+                    <span className="truncate">{o.name}</span>
+                    <span className="text-[11px] font-medium capitalize text-[#64748B] flex-shrink-0">{active ? "aktif" : o.role}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="px-3 py-2 text-[11.5px] text-[#64748B]">
+              Organisasi: <b className="text-[#0F172A]">{d.org.name}</b> · <span className="capitalize">{d.org.role}</span>
+            </div>
+          )}
           <button
             className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold hover:bg-[#F3F6FA] cursor-pointer"
             onClick={() => {
