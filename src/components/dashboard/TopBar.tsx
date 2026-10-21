@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Mail, PlusCircle } from "lucide-react";
-import { BrandLogoIcon, TeamAvatar1, TeamAvatar2, TeamAvatar3, TeamAvatar4 } from "../art";
+import { BrandLogoIcon } from "../art";
+import { AvatarStack } from "../avatars";
 import { NAV_ITEMS } from "./constants";
 import { roundIconBtn } from "./styles";
 import type { DashboardState } from "./useDashboard";
@@ -52,10 +53,8 @@ export function TopBar({ d }: { d: DashboardState }) {
           title={d.team.members ? `${d.team.members.length} anggota tim · kelola tim` : "Kelola tim"}
           onClick={() => d.setActiveNav("Tim")}
         >
-          <TeamAvatar1 />
-          <TeamAvatar2 />
-          <TeamAvatar3 />
-          <TeamAvatar4 />
+          {/* anggota tim asli; sebelum dimuat, avatar pengguna sendiri */}
+          <AvatarStack seeds={d.team.members?.length ? d.team.members.map((m) => m.user_id) : [d.user.id]} />
           <div className="w-8 h-8 rounded-full bg-[#22C55E] border-2 border-white -ml-2.5 flex items-center justify-center text-[11.5px] font-extrabold text-[#0F172A]">
             {d.team.members ? d.team.members.length : "·"}
           </div>

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthProvider";
 import { ChevronDown } from "lucide-react";
-import { OwnerAvatar } from "../art";
+import { UserAvatar } from "../avatars";
 import { rememberOrg } from "../../lib/consoleApi";
 import type { DashboardState } from "./useDashboard";
 
@@ -19,7 +19,7 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
         className="w-full bg-white rounded-[20px] px-4 py-2.5 flex items-center justify-between card-shadow cursor-pointer hover:bg-[#FAFBFD] transition-colors text-left"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <OwnerAvatar />
+          <UserAvatar seed={d.user.id} size={40} />
           <div className="min-w-0">
             <div className="text-[13.5px] font-bold text-[#0F172A] leading-tight truncate">{displayName}</div>
             <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5 truncate">{email}</div>

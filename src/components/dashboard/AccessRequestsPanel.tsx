@@ -1,6 +1,7 @@
 import { AlertCircle, Building2, CheckCircle2, Inbox, Loader2, Mail, Phone } from "lucide-react";
 import type { AccessRequest, AccessStatus } from "../../lib/consoleApi";
 import { dateTime } from "../../lib/data";
+import { UserAvatar } from "../avatars";
 import { panelClass } from "./styles";
 import { Badge } from "./ui";
 import type { AccessState } from "./useAccessRequests";
@@ -17,20 +18,23 @@ function RequestCard({ r, a }: { r: AccessRequest; a: AccessState }) {
   return (
     <li className="rounded-[16px] border border-[#E2E8F0] p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="text-[13.5px] font-bold text-[#0F172A]">{r.name}</div>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-[#64748B]">
-            <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 hover:text-[#2D3FE7]">
-              <Mail className="w-3.5 h-3.5" /> {r.email}
-            </a>
-            <a href={`https://wa.me/${r.phone.replace(/\D/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#2D3FE7]">
-              <Phone className="w-3.5 h-3.5" /> {r.phone}
-            </a>
-            {r.company && (
-              <span className="inline-flex items-center gap-1">
-                <Building2 className="w-3.5 h-3.5" /> {r.company}
-              </span>
-            )}
+        <div className="min-w-0 flex items-start gap-3">
+          <UserAvatar seed={r.email} size={36} />
+          <div className="min-w-0">
+            <div className="text-[13.5px] font-bold text-[#0F172A]">{r.name}</div>
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11.5px] text-[#64748B]">
+              <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 hover:text-[#2D3FE7]">
+                <Mail className="w-3.5 h-3.5" /> {r.email}
+              </a>
+              <a href={`https://wa.me/${r.phone.replace(/\D/g, "").replace(/^0/, "62")}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#2D3FE7]">
+                <Phone className="w-3.5 h-3.5" /> {r.phone}
+              </a>
+              {r.company && (
+                <span className="inline-flex items-center gap-1">
+                  <Building2 className="w-3.5 h-3.5" /> {r.company}
+                </span>
+              )}
+            </div>
           </div>
         </div>
         <span className="text-[11px] text-[#94A3B8] whitespace-nowrap">{dateTime(r.created_at)}</span>

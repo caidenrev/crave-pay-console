@@ -2,12 +2,12 @@ import { AlertCircle, CheckCircle2, Loader2, LogOut, Mail, ShieldCheck, UserMinu
 import type { Member, MemberRole } from "../../lib/consoleApi";
 import { dateTime } from "../../lib/data";
 import { AccessRequestsPanel } from "./AccessRequestsPanel";
+import { UserAvatar } from "../avatars";
 import { ROLE_INFO } from "./constants";
 import { panelClass, primaryBtn } from "./styles";
 import { Badge } from "./ui";
 import type { DashboardState } from "./useDashboard";
 
-const initials = (email: string) => (email.split("@")[0] ?? "?").slice(0, 2).toUpperCase();
 
 const smallBtn =
   "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] text-[11.5px] font-bold transition-colors cursor-pointer whitespace-nowrap";
@@ -18,9 +18,7 @@ function MemberRow({ m, d }: { m: Member; d: DashboardState }) {
   const manage = team.canManage(m);
   return (
     <li className="flex flex-wrap items-center gap-3 py-3.5 border-b border-dashed border-[#E2E8F0] last:border-0">
-      <span className="w-9 h-9 rounded-full bg-[#DCE2FF] text-[#2D3FE7] text-[12px] font-extrabold flex items-center justify-center flex-shrink-0">
-        {initials(m.email)}
-      </span>
+      <UserAvatar seed={m.user_id} size={36} />
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-bold text-[#0F172A] truncate">
           {m.email} {isMe && <span className="text-[#64748B] font-medium">(kamu)</span>}
