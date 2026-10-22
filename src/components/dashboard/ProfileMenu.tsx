@@ -83,7 +83,7 @@ export function ProfileMenu({ d }: { d: DashboardState }) {
               d.setIsSettingsOpen(true);
             }}
           >
-            Pengaturan & tim
+            Pengaturan
           </button>
           <button
             className="w-full text-left px-3 py-2 rounded-[10px] text-[12.5px] font-semibold text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
