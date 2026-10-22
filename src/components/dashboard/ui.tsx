@@ -23,7 +23,8 @@ export function StatusPill({ status }: { status: InvoiceStatus }) {
 }
 
 export function MerchantStatusPill({ status }: { status: Merchant["status"] }) {
-  return <Badge tone={status === "connected" ? "green" : "amber"}>{MERCHANT_STATUS_LABEL[status]}</Badge>;
+  const tone = status === "connected" ? "green" : status === "logged_out" ? "gray" : "amber";
+  return <Badge tone={tone}>{MERCHANT_STATUS_LABEL[status]}</Badge>;
 }
 
 export function ModeTag({ mode }: { mode: Mode }) {

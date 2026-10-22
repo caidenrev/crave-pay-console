@@ -9,7 +9,8 @@ import type { WalletId } from "../components/brands";
  */
 
 export type InvoiceStatus = "paid" | "pending" | "expired";
-export type MerchantStatus = "connected" | "needs_login" | "pending_otp";
+/** needs_login: sesi Shopee habis sendiri. logged_out: sengaja di-logout dari console. */
+export type MerchantStatus = "connected" | "needs_login" | "logged_out";
 export type AvatarType = "sophie" | "sam" | "alex" | "maya";
 export type Mode = "live" | "test";
 

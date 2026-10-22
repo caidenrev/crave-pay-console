@@ -219,7 +219,7 @@ const toMerchant = (m: RawMerchant, i: number, orgName: string): Merchant => ({
   storeId: m.store_id,
   avatarType: AVATARS[i % AVATARS.length]!,
   provider: "shopeepay",
-  status: m.status === "connected" ? "connected" : "needs_login",
+  status: m.status === "connected" ? "connected" : m.status === "logged_out" ? "logged_out" : "needs_login",
   qrisSet: m.static_qris_set,
   segment: "Live",
   connectedAt: m.updated_at,
