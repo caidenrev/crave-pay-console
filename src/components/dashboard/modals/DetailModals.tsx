@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { AppWindow, Clock, Globe, Hash, QrCode, Store, type LucideIcon } from "lucide-react";
 import { MerchantIcon } from "../../brands";
-import { errorText, type ConsoleOrg, type ConsoleUser } from "../../../lib/consoleApi";
+import { errorText } from "../../../lib/consoleApi";
 import { dateTime, rupiah, type Invoice, type Merchant } from "../../../lib/data";
 import { MERCHANT_STATUS_LABEL } from "../constants";
 import { primaryBtn, softBlueBtn, softBtn } from "../styles";
@@ -292,35 +292,6 @@ export function ComingSoonModal({ feature, onClose }: { feature: string; onClose
       <div className="mt-5 flex justify-end">
         <button onClick={onClose} className={primaryBtn}>
           Mengerti
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-export function SettingsModal({ org, user, onClose }: { org: ConsoleOrg; user: ConsoleUser; onClose: () => void }) {
-  return (
-    <Modal wide onClose={onClose} title={<ModalHeading title="Pengaturan organisasi" subtitle={org.name} />}>
-      <h4 className="text-[13px] font-bold mb-2">Akunmu</h4>
-      <ul className="divide-y divide-dashed divide-[#E2E8F0] mb-5">
-        <li className="py-2.5 flex items-center justify-between gap-3 text-[12.5px]">
-          <div className="min-w-0">
-            <div className="font-bold text-[#0F172A] truncate">{user.email}</div>
-            <div className="text-[#64748B] font-mono text-[11px] truncate">{org.id}</div>
-          </div>
-          <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F3F6FA] text-[#334155] capitalize">{org.role}</span>
-        </li>
-      </ul>
-      <h4 className="text-[13px] font-bold mb-2">Keamanan</h4>
-      <ul className="text-[12.5px] text-[#334155] space-y-1.5 mb-5 list-disc pl-5">
-        <li>Akun console dibuat lewat undangan; password diatur sendiri oleh pemilik akun.</li>
-        <li>Sesi Shopee disimpan terenkripsi di gateway; OTP tidak pernah disimpan.</li>
-        <li>Secret key aplikasi hanya disimpan sebagai hash.</li>
-      </ul>
-      <p className="text-[11.5px] text-[#64748B]">Daftar anggota, undang anggota, dan atur peran segera hadir.</p>
-      <div className="mt-5 flex justify-end">
-        <button onClick={onClose} className={primaryBtn}>
-          Tutup
         </button>
       </div>
     </Modal>

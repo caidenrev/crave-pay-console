@@ -1,5 +1,6 @@
 import type { DashboardState } from "../useDashboard";
-import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, SettingsModal, WebhookSecretModal } from "./DetailModals";
+import { ComingSoonModal, InvoiceDetailModal, MerchantDetailModal, RevealKeyModal, WebhookSecretModal } from "./DetailModals";
+import { SettingsModal } from "./SettingsModal";
 import { createOrg, rememberOrg } from "../../../lib/consoleApi";
 import {
   ApproveAccessModal,
@@ -152,7 +153,7 @@ export function DashboardModals({ d }: { d: DashboardState }) {
         />
       )}
 
-      {d.isSettingsOpen && <SettingsModal org={d.org} user={d.user} onClose={() => d.setIsSettingsOpen(false)} />}
+      {d.isSettingsOpen && <SettingsModal d={d} onClose={() => d.setIsSettingsOpen(false)} />}
 
       {d.comingSoon && <ComingSoonModal feature={d.comingSoon} onClose={() => d.setComingSoon(null)} />}
     </>
