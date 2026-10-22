@@ -86,7 +86,7 @@ export function MerchantDetailModal({
           <div className="text-[14.5px] font-extrabold text-[#0F172A] mt-0.5">{rupiah(volume)}</div>
         </SummaryCell>
         <SummaryCell label="Koneksi Shopee">
-          <div className={`text-[14.5px] font-extrabold mt-0.5 ${merchant.status === "connected" ? "text-[#22C55E]" : "text-[#D97706]"}`}>
+          <div className={`text-[14.5px] font-extrabold mt-0.5 ${merchant.status === "connected" ? "text-[#22C55E]" : merchant.status === "logged_out" ? "text-[#64748B]" : "text-[#D97706]"}`}>
             {MERCHANT_STATUS_LABEL[merchant.status]}
           </div>
         </SummaryCell>
@@ -116,7 +116,7 @@ export function MerchantDetailModal({
       <ModalActions>
         {merchant.status !== "connected" && (
           <button onClick={onRelogin} className={softBlueBtn}>
-            Login Ulang (OTP)
+            {merchant.status === "logged_out" ? "Login (OTP)" : "Login Ulang (OTP)"}
           </button>
         )}
         {onSetQris && (

@@ -159,7 +159,8 @@ export function useDashboard(initial: ConsoleData) {
   const merchantMatches: Record<MerchantFilter, (m: Merchant) => boolean> = {
     Semua: () => true,
     Terhubung: (m) => m.status === "connected",
-    "Perlu Login": (m) => m.status !== "connected",
+    "Perlu Login": (m) => m.status === "needs_login",
+    Terputus: (m) => m.status === "logged_out",
     "Tanpa QRIS": (m) => !m.qrisSet,
   };
   const merchantTabs = MERCHANT_FILTERS.map((l) => ({ label: l, count: merchants.filter(merchantMatches[l]).length }));
@@ -175,7 +176,7 @@ export function useDashboard(initial: ConsoleData) {
     const total = Math.max(merchants.length, 1);
     return [
       { label: "Terhubung", value: connectedCount / total },
-      { label: "Menunggu OTP", value: merchants.filter((m) => m.status === "pending_otp").length / total },
+      { label: "Terputus", value: merchants.filter((m) => m.status === "logged_out").length / total },
       { label: "Perlu Login", value: needsLogin.length / total },
     ];
   })();

@@ -6,9 +6,7 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 1. ⏳ **Uji coba** fitur Tim, mode test, permintaan akses, tema checkout, dan log webhook dengan gateway asli
 
 ## Berikutnya
-1. ⬜ **Hal kecil**
-   - Label status merchant "Terputus" (setelah logout) dibedakan dari "Perlu Login"
-   - Penyedia merchant lain: GoPay / DANA / OVO (sekarang "Segera hadir")
+1. ⬜ **Penyedia merchant lain**: GoPay / DANA / OVO (sekarang "Segera hadir")
 
 ## Sudah jalan
 - ✅ Login console (Supabase, hanya lewat undangan)
@@ -30,6 +28,9 @@ Status: ✅ selesai · 🚧 sedang dikerjakan · ⏳ menunggu langkah pemilik ak
 - ✅ Buat organisasi sendiri (menu profil & layar tanpa organisasi) + merchant sandbox untuk aplikasi test tanpa merchant
 - ✅ "Terakhir dipakai" untuk API key, email ke owner/admin saat merchant terputus, ekspor transaksi CSV, pilih organisasi
 - ✅ Kartu bayar memakai logo Crave Pay di samping nama toko (logo kustom tidak dipakai)
+- ✅ Avatar ilustrasi acak untuk tiap pengguna
+- ✅ Halaman Tentang, Cara Kerja, Solusi, dan Dokumentasi (16 halaman), senada dengan landing
+- ✅ Status merchant "Terputus" (sengaja logout) dibedakan dari "Perlu Login" (sesi habis)
 - ✅ Mode test / sandbox: key `pgk_test_…`, QR palsu, simulasi lunas/kedaluwarsa + webhook, pita "MODE TEST"
 
 ## Beres-beres keamanan (pemilik akun)

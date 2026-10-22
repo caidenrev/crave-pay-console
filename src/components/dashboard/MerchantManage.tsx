@@ -40,6 +40,7 @@ function MerchantCard({
   onAction: (kind: MerchantAction) => void;
 }) {
   const connected = m.status === "connected";
+  const loggedOut = m.status === "logged_out";
   const ready = connected && m.qrisSet;
   return (
     <div className="rounded-[18px] border border-[#E2E8F0] p-4 flex flex-col gap-3">
@@ -55,17 +56,19 @@ function MerchantCard({
       </button>
 
       <div className="rounded-[12px] bg-[#F8FAFC] px-3 py-1">
-        <Check ok={connected} icon={RefreshCw} label="Sesi Shopee" value={connected ? "Aktif" : "Terputus"} />
+        <Check ok={connected} icon={RefreshCw} label="Sesi Shopee" value={connected ? "Aktif" : loggedOut ? "Sudah logout" : "Sesi habis"} />
         <Check ok={m.qrisSet} icon={QrCode} label="QRIS statis" value={m.qrisSet ? "Sudah diatur" : "Belum diatur"} />
         <Check ok={apps.length > 0} icon={AppWindow} label="Aplikasi" value={apps.length ? `${apps.length} aplikasi` : "Belum ada"} />
       </div>
 
-      <p className={`text-[11.5px] font-medium ${ready ? "text-[#16A34A]" : "text-[#92400E]"}`}>
+      <p className={`text-[11.5px] font-medium ${ready ? "text-[#16A34A]" : loggedOut ? "text-[#64748B]" : "text-[#92400E]"}`}>
         {ready
           ? "Siap menerima pembayaran."
-          : !connected
-            ? "Tagihan baru ditolak sampai merchant login ulang lewat OTP."
-            : "Atur QRIS statis supaya tagihan bisa dibuat."}
+          : loggedOut
+            ? "Merchant sengaja di-logout. Login lewat OTP untuk menerima tagihan lagi."
+            : !connected
+              ? "Sesi Shopee habis. Tagihan baru ditolak sampai merchant login ulang lewat OTP."
+              : "Atur QRIS statis supaya tagihan bisa dibuat."}
         <span className="text-[#94A3B8]"> · diperbarui {dateTime(m.connectedAt)}</span>
       </p>
 
@@ -73,7 +76,7 @@ function MerchantCard({
         <div className="flex flex-wrap gap-2 mt-auto">
           {!connected && (
             <button onClick={onRelogin} className={`${actionBtn} bg-[#2D3FE7] text-white hover:bg-[#1E2FD6]`}>
-              <RefreshCw className="w-3.5 h-3.5" /> Login ulang
+              <RefreshCw className="w-3.5 h-3.5" /> {loggedOut ? "Login" : "Login ulang"}
             </button>
           )}
           <button onClick={onQris} className={`${actionBtn} bg-[#DCE2FF] text-[#2D3FE7] hover:bg-[#C7D2FE]`}>
