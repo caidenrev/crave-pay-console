@@ -32,12 +32,6 @@ export const navItems: NavItem[] = [
 /** Ikon e-wallet bertumpuk di hero (public/brands/icon). */
 export const heroWallets = ["gopay", "ovo", "dana", "shopeepay"] as const;
 
-export const heroStats = [
-  { value: "Rp0", label: "Potongan per transaksi" },
-  { value: "10 mnt", label: "Masa berlaku QR" },
-  { value: "1 : 1", label: "Satu bayar, satu tagihan" },
-];
-
 /** Logo lengkap di baris metode pembayaran (public/brands/logo). */
 export const paymentBrands = [
   { id: "qris", h: "h-7" },

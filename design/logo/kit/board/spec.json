@@ -1,0 +1,31 @@
+{
+  "brand": "Crave Pay",
+  "tagline": "Gateway pembayaran QRIS untuk merchant & developer",
+  "brief": "Crave Pay menghubungkan merchant ke pembayaran QRIS lewat satu dashboard dan API. Logonya harus cepat dikenali, terasa teknis tapi ramah, dan jelas di ikon 16 px.",
+  "adjectives": ["cepat", "terpercaya", "teknis", "ramah"],
+  "criteria": "Berhasil jika: langsung terbaca sebagai C, nyambung ke QRIS tanpa menggambar kode QR utuh, kuat di 16 px dan satu warna.",
+  "industry": "finance",
+  "nav": ["Fitur", "Harga", "Dokumentasi"],
+  "brand_color": "#2D3FE7",
+  "tile_color": "#2D3FE7",
+  "greyscale": false,
+  "designer": "Crave Pay",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Pindai",
+      "symbol": "../master/crave-pay-symbol-color.svg",
+      "lockup": "../master/crave-pay-horizontal-color.svg",
+      "symbol_on_tile": "../master/crave-pay-symbol-white.svg",
+      "lockup_on_dark": "../master/crave-pay-horizontal-white.svg",
+      "idea": "Huruf C yang dibentuk dari pola sudut kode QR: identitas QRIS dalam satu tanda.",
+      "rationale": [
+        "Bukaan C membedakannya dari kotak-dalam-kotak biasa",
+        "Bentuk tebal dan sederhana: tetap jelas di favicon 16 px",
+        "Inti kotak jadi satuan jarak aman dan elemen sistem (pola, ikon)"
+      ]
+    }
+  ],
+  "recommendation": "Pindai — final. Biru Crave #2D3FE7 untuk simbol, tinta #0F172A untuk tulisan.",
+  "next_steps": ["Pasang favicon & logo baru di console", "Cek merek dagang sebelum didaftarkan", "Kembangkan pola & ikon dari inti kotak"]
+}
