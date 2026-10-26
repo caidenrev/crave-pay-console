@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { heroStats, heroWallets } from "../../content/landing";
+import { heroWallets } from "../../content/landing";
 import { WalletIcon } from "../brands";
 import { IsoCardStack } from "./IsoCardStack";
 import { LandingNav } from "./LandingNav";
@@ -36,20 +36,6 @@ const HeroIntro: React.FC = () => (
   </div>
 );
 
-const HeroStats: React.FC = () => (
-  <div className="lg:col-span-3 flex flex-row lg:flex-col items-center lg:items-end justify-center gap-4 z-20 lg:mt-10">
-    {heroStats.map((stat) => (
-      <div
-        key={stat.label}
-        className="w-full sm:w-[192px] py-6 px-5 rounded-[22px] bg-gradient-to-b from-white/95 to-[#F4F6FB]/90 backdrop-blur-md border-[1.5px] border-white shadow-[0_10px_28px_rgba(15,30,70,0.055),inset_0_2px_4px_rgba(255,255,255,1)] text-center flex flex-col items-center justify-center transition-transform hover:-translate-y-0.5"
-      >
-        <div className="text-[28px] sm:text-[33px] font-bold text-[#16325B] leading-none tracking-[-0.02em]">{stat.value}</div>
-        <div className="text-[12.5px] text-[#667085] font-normal mt-2">{stat.label}</div>
-      </div>
-    ))}
-  </div>
-);
-
 export const HeroSection: React.FC = () => (
   <section id="home" className="relative bg-[#F1F4FA] overflow-hidden pt-6 pb-20 lg:pb-24">
     <TileGridBackground variant="light" rows={9} cols={14} />
@@ -66,10 +52,9 @@ export const HeroSection: React.FC = () => (
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-6 lg:mt-4">
           <HeroIntro />
-          <div className="lg:col-span-5 relative h-[390px] sm:h-[430px] lg:h-[420px] flex items-center justify-center lg:-mt-16 z-10">
+          <div className="lg:col-span-8 relative h-[560px] sm:h-[580px] lg:h-[520px] flex items-center justify-center lg:justify-end lg:pr-24 lg:-mt-40 z-10">
             <IsoCardStack />
           </div>
-          <HeroStats />
         </div>
       </div>
     </div>
