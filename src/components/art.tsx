@@ -5,18 +5,30 @@
 import React from "react";
 import type { AvatarType } from "../lib/data";
 
-export const BrandLogoIcon: React.FC<{ color?: string; size?: number }> = ({ color = "#2D3FE7", size = 28 }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" stroke={color}>
-    <line x1="16" y1="3" x2="16" y2="12.5" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="16" y1="19.5" x2="16" y2="29" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="3" y1="16" x2="12.5" y2="16" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="19.5" y1="16" x2="29" y2="16" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="6.8" y1="6.8" x2="13.5" y2="13.5" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="18.5" y1="18.5" x2="25.2" y2="25.2" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="25.2" y1="6.8" x2="18.5" y2="13.5" strokeWidth="3.2" strokeLinecap="round" />
-    <line x1="13.5" y1="18.5" x2="6.8" y2="25.2" strokeWidth="3.2" strokeLinecap="round" />
-  </svg>
-);
+/*
+ * Simbol Crave Pay "Pindai": huruf C dari pola sudut kode QR.
+ * Master geometri ada di design/logo/kit/master. Tiga potongan:
+ * - SMALL untuk ≤ 32 px (garis lebih tebal, celah lebih lebar)
+ * - REVERSED untuk warna putih di latar gelap (sedikit ditipiskan)
+ * - MASTER untuk ukuran lainnya
+ */
+const LOGO_MASTER =
+  "M224 92V88A56 56 0 0 0 168 32H88A56 56 0 0 0 32 88V168A56 56 0 0 0 88 224H168A56 56 0 0 0 224 168V164H180V160A20 20 0 0 1 160 180H96A20 20 0 0 1 76 160V96A20 20 0 0 1 96 76H160A20 20 0 0 1 180 96V92ZM114 104H142A10 10 0 0 1 152 114V142A10 10 0 0 1 142 152H114A10 10 0 0 1 104 142V114A10 10 0 0 1 114 104Z";
+const LOGO_REVERSED =
+  "M224 90V88A56 56 0 0 0 168 32H88A56 56 0 0 0 32 88V168A56 56 0 0 0 88 224H168A56 56 0 0 0 224 168V166H182V161A21 21 0 0 1 161 182H95A21 21 0 0 1 74 161V95A21 21 0 0 1 95 74H161A21 21 0 0 1 182 95V90ZM114.5 105H141.5A9.5 9.5 0 0 1 151 114.5V141.5A9.5 9.5 0 0 1 141.5 151H114.5A9.5 9.5 0 0 1 105 141.5V114.5A9.5 9.5 0 0 1 114.5 105Z";
+const LOGO_SMALL =
+  "M236 96V70A50 50 0 0 0 186 20H70A50 50 0 0 0 20 70V186A50 50 0 0 0 70 236H186A50 50 0 0 0 236 186V160H176V162A14 14 0 0 1 162 176H94A14 14 0 0 1 80 162V94A14 14 0 0 1 94 80H162A14 14 0 0 1 176 94V96ZM114 108H142A6 6 0 0 1 148 114V142A6 6 0 0 1 142 148H114A6 6 0 0 1 108 142V114A6 6 0 0 1 114 108Z";
+
+export const BrandLogoIcon: React.FC<{ color?: string; size?: number }> = ({ color = "#2D3FE7", size = 28 }) => {
+  const small = size <= 32;
+  const isWhite = /^#?f{3}(f{3})?$/i.test(color) || color.toLowerCase() === "white";
+  const d = small ? LOGO_SMALL : isWhite ? LOGO_REVERSED : LOGO_MASTER;
+  return (
+    <svg width={size} height={size} viewBox={small ? "14 14 228 228" : "24 24 208 208"} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d={d} fill={color} />
+    </svg>
+  );
+};
 
 export const OwnerAvatar: React.FC = () => (
   <svg viewBox="0 0 44 44" className="w-10 h-10 rounded-full flex-shrink-0" aria-hidden="true">
